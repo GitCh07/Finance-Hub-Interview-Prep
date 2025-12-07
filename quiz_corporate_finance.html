@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Finance Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>CORPORATE FINANCE QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Corporate Finance Interviews</h2>
+            <p>25 questions on Capital Structure, Valuation, Capital Budgeting from F500 treasury and FP&A roles.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">12:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/25</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Capital Structure", question: "What is the optimal capital structure?", answers: ["100% equity financing to minimize financial risk and avoid bankruptcy costs", "The mix of debt and equity that minimizes WACC and maximizes firm value", "100% debt financing to maximize tax shield benefits from interest deduction", "Capital structure is irrelevant per Modigliani-Miller without any modifications"], correct: 0, explanation: "Optimal structure balances tax benefits of debt against financial distress costs. Minimizes WACC, maximizes enterprise value." },
+    { category: "Capital Structure", question: "Why might a company prefer debt over equity financing?", answers: ["Debt holders have voting rights giving them more control over decisions", "Interest is tax-deductible and debt avoids dilution and signals management confidence", "Equity financing is always more expensive than debt under all conditions", "Debt has no covenants or restrictions compared to equity financing"], correct: 1, explanation: "Debt advantages: tax shield (interest deductible), no dilution, lower cost typically, signals confidence. But increases financial risk." },
+    { category: "Capital Structure", question: "What is the pecking order theory?", answers: ["Companies randomly choose between financing sources without preferences", "Firms prefer internal funds then debt then equity due to information asymmetry costs", "Equity is always preferred first followed by debt then internal funds", "Theory only applies to financial institutions not industrial companies"], correct: 2, explanation: "Pecking order: internal funds first (no adverse selection), then debt, then equity (most adverse selection). Minimizes information costs." },
+    { category: "Capital Structure", question: "Company has $100M debt at 5%, $200M equity, 25% tax rate. WACC component from debt?", answers: ["5.0% because cost of debt equals the interest rate on outstanding debt", "1.25% calculated as weight times cost times tax adjustment factor", "3.75% because tax shield reduces cost by 25% of the interest rate", "Cannot calculate without knowing the cost of equity for comparison"], correct: 1, explanation: "Debt weight = 100/300 = 33.3%. After-tax cost = 5% × (1-25%) = 3.75%. Contribution = 33.3% × 3.75% = 1.25%." },
+    { category: "Valuation", question: "When would you use DCF vs comparable companies analysis?", answers: ["DCF always preferred because it is based on fundamentals not market", "DCF for intrinsic value based on cash flows while comps show market pricing", "Comparable analysis always preferred because markets are efficient", "Both methods should produce identical values for any given company"], correct: 1, explanation: "DCF: intrinsic value based on projected cash flows. Comps: relative value based on market pricing. Use both to triangulate." },
+    { category: "Valuation", question: "What discount rate should be used for a new project?", answers: ["Company WACC regardless of project risk characteristics", "Project-specific rate reflecting the risk of that particular projects cash flows", "Risk-free rate plus a standard 5% premium for all projects", "Cost of equity only since projects are funded by shareholders"], correct: 1, explanation: "Use project-specific rate reflecting risk of those cash flows. Company WACC only if project risk similar to overall firm." },
+    { category: "Valuation", question: "Project requires $10M investment, generates $3M annually for 5 years. WACC 10%. NPV?", answers: ["$5M calculated as total cash flows minus initial investment", "Approximately $1.37M calculated as PV of annuity minus initial investment", "$15M minus $10M equals $5M without discounting cash flows", "Cannot calculate without knowing the terminal value assumption"], correct: 1, explanation: "PV of annuity = $3M × [(1-(1.1)^-5)/0.1] = $3M × 3.79 = $11.37M. NPV = $11.37M - $10M = $1.37M." },
+    { category: "Valuation", question: "Why might IRR be misleading for project evaluation?", answers: ["IRR is never misleading and always provides correct investment decisions", "Multiple IRRs possible and assumes reinvestment at IRR and ignores scale", "IRR only works for projects with conventional cash flow patterns", "NPV and IRR always produce identical accept or reject decisions"], correct: 3, explanation: "IRR issues: multiple IRRs with non-conventional flows, reinvestment assumption at IRR, ignores project scale. NPV preferred." },
+    { category: "Capital Budgeting", question: "What is the payback period and its limitations?", answers: ["Payback has no limitations and is the best capital budgeting method", "Time to recover investment but ignores time value and cash flows after payback", "Payback period accounts for risk through shorter required payback targets", "Method only applicable to projects lasting less than three years"], correct: 1, explanation: "Payback: time to recover investment. Limitations: ignores TVM, ignores cash flows after payback, arbitrary cutoff, ignores profitability." },
+    { category: "Capital Budgeting", question: "How should mutually exclusive projects be evaluated?", answers: ["Choose project with highest IRR regardless of scale or timing differences", "Choose project with highest NPV as it maximizes shareholder value directly", "Choose project with shortest payback period to minimize risk exposure", "All positive NPV projects should be accepted regardless of mutual exclusivity"], correct: 1, explanation: "Mutually exclusive: choose highest NPV. IRR can mislead due to scale/timing differences. NPV directly measures value creation." },
+    { category: "Capital Budgeting", question: "What is the profitability index?", answers: ["Ratio of NPV to initial investment measuring value created per dollar invested", "Internal rate of return expressed as a percentage of the investment", "Ratio of accounting profit to investment measuring book return on capital", "Total cash flows divided by initial investment without discounting"], correct: 0, explanation: "PI = NPV / Initial Investment (or PV / Investment). Useful for capital rationing - rank by PI to maximize value per constrained dollar." },
+    { category: "Working Capital", question: "How does increasing inventory affect cash flow?", answers: ["Increasing inventory has no impact on cash flow statement or liquidity", "Increasing inventory is a use of cash reducing operating cash flow", "Increasing inventory generates cash as assets increase on balance sheet", "Impact depends entirely on the payment terms negotiated with suppliers"], correct: 1, explanation: "Inventory increase is working capital investment (use of cash). Ties up cash that could otherwise be deployed. Reduces CFO." },
+    { category: "Working Capital", question: "What is the cash conversion cycle?", answers: ["Time from selling goods to collecting accounts receivable only", "Days inventory plus days receivables minus days payables measuring cash cycle", "Number of days to convert equity investment into positive cash flow", "Cycle of cash from operating activities to investing to financing activities"], correct: 2, explanation: "CCC = DIO + DSO - DPO. Measures days between paying suppliers and collecting from customers. Shorter is generally better." },
+    { category: "Working Capital", question: "Company offers 2/10 net 30 terms. Cost of not taking discount?", answers: ["2% annual cost which equals the discount being offered to customers", "Approximately 37% annualized cost of forgoing the 2% discount", "No cost since paying later preserves cash for other uses", "Cannot calculate without knowing the invoice amounts involved"], correct: 1, explanation: "Forgoing 2% to keep money 20 days longer. Annualized: (2%/98%) × (365/20) = 37.2%. Expensive financing source." },
+    { category: "Dividends", question: "What is the dividend irrelevance theory?", answers: ["Dividends are always irrelevant regardless of taxes and market frictions", "In perfect markets dividend policy does not affect firm value per M&M", "Companies should never pay dividends under any circumstances", "Theory states dividends should equal 100% of earnings each period"], correct: 1, explanation: "M&M dividend irrelevance: in perfect markets (no taxes, no transaction costs), dividend policy irrelevant. Reality has frictions." },
+    { category: "Dividends", question: "Why might a company prefer share repurchases over dividends?", answers: ["Repurchases are required by SEC regulations for large public companies", "More flexibility and tax advantages for shareholders and signals undervaluation", "Dividends are always preferred by all types of shareholders", "Repurchases have no advantages compared to regular dividend payments"], correct: 1, explanation: "Buyback advantages: flexibility (not expected to continue), tax efficiency (capital gains vs ordinary income), signals undervaluation." },
+    { category: "Dividends", question: "What is a dividend signaling?", answers: ["Management communicating dividend policy to analysts and investors", "Dividend changes convey information about managements earnings outlook", "Required SEC disclosure about upcoming dividend payment amounts", "Mathematical signal used in dividend discount model calculations"], correct: 1, explanation: "Signaling: dividend changes convey management's view of sustainable earnings. Increases signal confidence; cuts signal trouble." },
+    { category: "Risk Management", question: "Why do companies hedge financial risks?", answers: ["Hedging always increases firm value regardless of costs or implementation", "Reduce earnings volatility and financial distress probability and enable investment", "Companies should never hedge since shareholders can diversify themselves", "Hedging is only appropriate for commodity producers not other industries"], correct: 1, explanation: "Hedging rationale: reduce distress probability, stable earnings for planning, preserve investment capacity, tax convexity benefits." },
+    { category: "Risk Management", question: "What is the difference between hedging and speculation?", answers: ["No difference since both involve taking positions in derivatives", "Hedging reduces existing risk exposure while speculation adds new risk", "Speculation is illegal for corporate treasuries while hedging is permitted", "Hedging always uses options while speculation always uses futures"], correct: 1, explanation: "Hedging: offset existing risk exposure. Speculation: take new risk for profit. Corporate treasury should hedge, not speculate." },
+    { category: "M&A", question: "What are potential sources of value in an acquisition?", answers: ["Acquisitions always destroy value for the acquiring company shareholders", "Revenue synergies and cost synergies and financial synergies and strategic benefits", "Only cost cutting creates value since revenue synergies never materialize", "Premium paid always exceeds synergies making acquisitions value destructive"], correct: 1, explanation: "M&A value sources: cost synergies (headcount, facilities), revenue synergies (cross-sell, market), financial (tax, capital), strategic." },
+    { category: "M&A", question: "How should acquisition premium be evaluated?", answers: ["Any premium over current stock price destroys value for acquirer", "Compare premium to present value of expected synergies and strategic value", "Premium should equal exactly 20% of target market cap as standard", "Premium amount is irrelevant since stock deals dont involve cash"], correct: 1, explanation: "Premium justified if PV of synergies exceeds premium paid. Typical premiums 20-40%. Higher premiums need compelling synergy case." },
+    { category: "Financial Analysis", question: "What does ROE decomposition (DuPont) show?", answers: ["ROE equals net income divided by total equity with no further breakdown", "ROE breaks into profit margin times asset turnover times financial leverage", "DuPont analysis only applies to industrial companies not services", "Decomposition adds no insight beyond the basic ROE calculation"], correct: 1, explanation: "DuPont: ROE = (NI/Sales) × (Sales/Assets) × (Assets/Equity). Shows profitability, efficiency, and leverage drivers of returns." },
+    { category: "Financial Analysis", question: "Company A has higher ROE than Company B. Which is better?", answers: ["Company A is definitely better since ROE measures shareholder returns", "Depends on ROE components since higher leverage can inflate ROE artificially", "Company B is better because lower ROE indicates more conservative management", "ROE comparison is meaningless across different companies or industries"], correct: 1, explanation: "Higher ROE not always better. Could be higher leverage (more risk), not better operations. Decompose to understand drivers." },
+    { category: "Behavioral", question: "Why corporate finance?", answers: ["Corporate finance offers the best compensation in all of finance", "Strategic decision making and seeing impact on company direction appeals to me", "Corporate roles have easier hours than investment banking positions", "Using corporate finance as stepping stone to other finance careers"], correct: 1, explanation: "Strong answer: impact on strategic decisions, see projects through completion, analytical rigor, business partnership role." },
+    { category: "Behavioral", question: "Walk me through a capital budgeting decision you would make.", answers: ["Just calculate NPV and IRR without any qualitative considerations", "Identify opportunity then project cash flows then evaluate risk then make recommendation", "Capital budgeting decisions should be made solely by senior management", "Accept all positive NPV projects without any prioritization framework"], correct: 1, explanation: "Framework: strategic fit, cash flow projection with assumptions, risk assessment, NPV/IRR analysis, sensitivity analysis, recommendation." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], startTime, timerInterval, timeRemaining = 12 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTime = Date.now(); startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>

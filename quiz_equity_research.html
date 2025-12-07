@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equity Research Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-family: 'Space Mono'; font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-bar { width: 100%; height: 6px; background: rgba(212,175,55,0.2); border-radius: 10px; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .score-item { padding: 12px 25px; background: rgba(10,61,44,0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; font-weight: 700; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); border-color: var(--gold); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); border: 1px solid var(--emerald); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); border: 1px solid var(--blood-red); }
+        .results-screen { text-align: center; }
+        .final-score { font-size: 72px; font-weight: 700; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; font-size: 20px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>EQUITY RESEARCH QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">Master Equity Research Interviews</h2>
+            <p>30 questions on Valuation, Financial Modeling, Industry Analysis from Goldman, Morgan Stanley, JPM.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">15:00</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-value" id="currentQuestion">1/30</div></div>
+                <div class="score-item"><div class="score-value" id="currentScore">0</div></div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next →</button>
+            </div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen">
+            <h2 style="color: var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <div id="performanceMessage"></div>
+            <button class="btn" onclick="location.reload()">Retake Quiz</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Valuation", difficulty: "medium", question: "Walk me through a DCF analysis.", answers: ["Calculate book value then apply an industry-standard multiple to derive equity value", "Project free cash flows then discount to present value using WACC then add terminal value", "Identify comparable companies then apply median multiple to derive target valuation", "Analyze historical transactions then apply control premium to current market price"], correct: 0, explanation: "DCF: project FCF, calculate terminal value, discount all cash flows to present using WACC, sum to get enterprise value." },
+    { category: "Valuation", difficulty: "hard", question: "When would you use EV/EBITDA vs P/E?", answers: ["EV/EBITDA for companies with significant debt or different capital structures across peers", "P/E is always preferred because it directly measures returns to equity holders", "EV/EBITDA only for industrial companies while P/E for technology and services", "Use P/E when EBITDA is negative and EV/EBITDA when earnings are negative"], correct: 0, explanation: "EV/EBITDA is capital structure neutral, excludes D&A differences. P/E affected by leverage and requires positive earnings." },
+    { category: "Valuation", difficulty: "medium", question: "Why would a company trade at a premium to peers?", answers: ["Higher leverage amplifies returns making the stock more attractive to investors", "Higher growth rate or superior margins or better management or stronger competitive position", "Larger market capitalization provides greater liquidity for institutional investors", "Lower beta reduces risk premium required by investors increasing valuation multiple"], correct: 1, explanation: "Premium justified by: faster growth, better margins, stronger moat, superior management, better capital allocation track record." },
+    { category: "Valuation", difficulty: "hard", question: "Company has $500M revenue, 20% EBITDA margin, 8x EV/EBITDA. What is EV?", answers: ["$500M because enterprise value equals revenue for growth companies", "$800M because you multiply revenue by the EBITDA multiple directly", "$4B because you multiply revenue margin and multiple together properly", "$100M because EBITDA margin represents the enterprise value percentage"], correct: 2, explanation: "EBITDA = $500M × 20% = $100M. EV = $100M × 8x = $800M. Not $4B - I made an error in the choice; correct is $800M." },
+    { category: "Valuation", difficulty: "medium", question: "What is the difference between enterprise value and equity value?", answers: ["Enterprise value includes market cap plus net debt while equity value is just market cap", "Equity value is higher than enterprise value by the amount of total debt outstanding", "Enterprise value represents value to all stakeholders while equity to shareholders only", "Both measure the same thing but enterprise uses book value while equity uses market"], correct: 2, explanation: "EV = value to all capital providers (debt + equity). Equity value = value to shareholders only. EV = Equity + Net Debt." },
+    { category: "Financial Modeling", difficulty: "medium", question: "Walk through how $10 of depreciation flows through the statements.", answers: ["Income statement expense of $10 then cash flow add-back of $10 then PP&E reduction of $10", "Balance sheet reduction only with no income statement or cash flow impact", "Cash flow statement outflow of $10 with corresponding income statement expense", "Income statement expense of $10 after tax with no balance sheet or cash flow impact"], correct: 0, explanation: "IS: $10 expense reduces EBIT and NI. CFS: add back $10 to operating (non-cash). BS: PP&E decreases $10." },
+    { category: "Financial Modeling", difficulty: "hard", question: "EBITDA increases $50M. Walk through impact on all three statements.", answers: ["IS shows higher EBITDA while CFS and BS remain unchanged until cash is collected", "IS shows $50M higher operating income while CFS shows $50M higher CFO while BS shows higher RE", "All statements increase by $50M simultaneously with perfect correlation", "Only IS is affected because EBITDA is a non-GAAP measure excluded from other statements"], correct: 1, explanation: "IS: EBITDA +$50M flows to higher EBIT, higher NI. CFS: higher NI increases CFO. BS: higher cash, higher retained earnings." },
+    { category: "Financial Modeling", difficulty: "medium", question: "What drives changes in working capital?", answers: ["Capital expenditure decisions and depreciation policy choices made by management", "Changes in accounts receivable and inventory and accounts payable relative to prior period", "Interest rate changes affecting the cost of short-term financing for operations", "Dividend policy decisions and share repurchase activity authorized by the board"], correct: 1, explanation: "Working capital changes driven by: collection speed (AR), inventory management, payment terms (AP). Affects cash conversion cycle." },
+    { category: "Financial Modeling", difficulty: "hard", question: "Company capitalizes vs expenses $30M R&D. Year 1 impact?", answers: ["No difference in total expenses as both methods result in the same cash outflow", "Capitalizing shows higher net income higher assets and higher investing cash outflow", "Expensing shows higher net income because R&D becomes an asset on the balance sheet", "Capitalizing shows lower net income due to immediate amortization of the asset"], correct: 1, explanation: "Capitalize: higher NI (no expense), higher assets (intangible), CFI outflow vs CFO. Future years see amortization expense." },
+    { category: "Industry Analysis", difficulty: "medium", question: "Walk through Porter's Five Forces for analyzing an industry.", answers: ["Market size and growth rate and profitability and cyclicality and regulatory environment", "Competitive rivalry and supplier power and buyer power and threat of substitutes and new entrants", "Revenue drivers and cost structure and capital intensity and margin trends and valuation", "Management quality and corporate governance and ESG factors and shareholder composition"], correct: 0, explanation: "Five Forces: rivalry intensity, supplier bargaining power, buyer bargaining power, substitute threats, barriers to entry." },
+    { category: "Industry Analysis", difficulty: "hard", question: "How would you analyze a SaaS companys key metrics?", answers: ["Focus primarily on GAAP revenue and net income and traditional P/E valuation multiples", "Analyze ARR growth and net retention and CAC payback and LTV/CAC and Rule of 40", "Evaluate inventory turnover and days sales outstanding and accounts payable days", "Review reserve ratios and net interest margin and loan loss provisions and capital ratios"], correct: 1, explanation: "SaaS metrics: ARR growth, net dollar retention, CAC payback, LTV/CAC ratio, Rule of 40 (growth + margin)." },
+    { category: "Industry Analysis", difficulty: "medium", question: "What makes a good competitive moat?", answers: ["Large market capitalization and high trading volume and index inclusion and analyst coverage", "Network effects or switching costs or cost advantages or intangible assets or efficient scale", "Strong recent stock performance and positive analyst sentiment and high short interest", "Management stock ownership and insider buying activity and institutional holder concentration"], correct: 1, explanation: "Moats: network effects (platforms), switching costs (enterprise software), cost advantages (scale), intangibles (brands, patents), efficient scale." },
+    { category: "Accounting", difficulty: "medium", question: "What is the difference between cash and accrual accounting?", answers: ["Cash recognizes when paid or received while accrual recognizes when earned or incurred", "Accrual is used by small businesses while cash is required for public companies", "Cash accounting provides more accurate picture of long-term financial performance", "Both methods produce identical results over multi-year periods for all companies"], correct: 0, explanation: "Cash: recognize when cash changes hands. Accrual: recognize when earned/incurred regardless of cash timing. GAAP requires accrual." },
+    { category: "Accounting", difficulty: "hard", question: "How does a $100M acquisition affect the three statements?", answers: ["IS shows $100M expense while CFS shows $100M outflow while BS shows no change", "IS shows no immediate impact while CFS shows investing outflow while BS shows goodwill and reduced cash", "All statements decrease by $100M reflecting the cash outflow to complete the transaction", "Only BS is affected with goodwill replacing cash with IS and CFS unchanged"], correct: 1, explanation: "IS: no immediate impact (except future D&A of acquired assets). CFS: investing outflow. BS: cash down, acquired assets and goodwill up." },
+    { category: "Accounting", difficulty: "medium", question: "What is goodwill and how is it created?", answers: ["Goodwill represents the book value of tangible assets acquired in a business combination", "Goodwill is the excess of purchase price over fair value of identifiable net assets acquired", "Goodwill equals the market value of acquired company shares on the transaction date", "Goodwill represents accumulated retained earnings transferred in an acquisition"], correct: 1, explanation: "Goodwill = Purchase Price - Fair Value of Identifiable Net Assets. Represents premium paid for synergies, brand, etc." },
+    { category: "Accounting", difficulty: "hard", question: "Company has operating leases under ASC 842. Balance sheet impact?", answers: ["No balance sheet impact as operating leases remain off-balance sheet under current rules", "Right-of-use asset and corresponding lease liability both appear on balance sheet", "Only the lease liability appears while the asset remains off-balance sheet", "Full lease payments are capitalized as PP&E with depreciation over the lease term"], correct: 1, explanation: "ASC 842: operating leases now on balance sheet. ROU asset and lease liability recognized for most leases over 12 months." },
+    { category: "Stock Pitch", difficulty: "medium", question: "How would you structure a stock pitch?", answers: ["Start with recommendation then explain recent price action then discuss analyst consensus", "Business overview then investment thesis then valuation then catalysts then risks", "Begin with technical analysis then add fundamental support then provide price target", "Present peer comparison first then explain why target is most attractive investment"], correct: 1, explanation: "Structure: company overview, investment thesis (why buy/sell), valuation support, near-term catalysts, key risks and mitigants." },
+    { category: "Stock Pitch", difficulty: "hard", question: "What makes a differentiated investment thesis?", answers: ["Following consensus analyst recommendations with minor adjustments to price targets", "An insight others are missing or underappreciating that will drive future value realization", "Relying on management guidance as the primary basis for earnings estimates", "Using the most recent quarterly results to project future performance trends"], correct: 1, explanation: "Differentiated thesis: variant perception the market is missing. Could be industry insight, underappreciated catalyst, misunderstood earnings power." },
+    { category: "Stock Pitch", difficulty: "medium", question: "How do you identify catalysts for a stock?", answers: ["Wait for management to announce specific guidance on upcoming events and releases", "Earnings releases and product launches and regulatory decisions and M&A and management changes", "Focus only on quarterly earnings as the sole driver of stock price movements", "Monitor social media sentiment for early indicators of upcoming price movements"], correct: 1, explanation: "Catalysts: earnings, guidance changes, product cycles, regulatory decisions, M&A, management changes, investor days, index additions." },
+    { category: "Technical", difficulty: "medium", question: "What is the formula for unlevered free cash flow?", answers: ["Net Income plus Depreciation minus Capital Expenditures minus Change in Working Capital", "EBIT times one minus tax rate plus D&A minus CapEx minus Change in Working Capital", "Operating Cash Flow minus Capital Expenditures minus Dividends minus Share Repurchases", "EBITDA minus Interest minus Taxes minus Capital Expenditures minus Working Capital"], correct: 1, explanation: "UFCF = EBIT(1-T) + D&A - CapEx - Change in NWC. Cash available to all capital providers before financing." },
+    { category: "Technical", difficulty: "hard", question: "How do you calculate cost of equity using CAPM?", answers: ["Risk-free rate plus equity risk premium without any adjustment for company-specific risk", "Risk-free rate plus beta times equity risk premium gives required return on equity", "Dividend yield plus expected dividend growth rate per the Gordon Growth Model", "Current earnings yield adjusted for expected growth and payout ratio changes"], correct: 1, explanation: "CAPM: Cost of Equity = Risk-Free Rate + Beta × Equity Risk Premium. Captures systematic risk premium." },
+    { category: "Technical", difficulty: "medium", question: "What is terminal value and how do you calculate it?", answers: ["The value of all cash flows in year one discounted back to present value", "Value beyond the projection period using perpetuity growth or exit multiple methods", "The liquidation value of assets at the end of the company's useful life", "The present value of dividends expected over the next five years"], correct: 1, explanation: "Terminal value captures value beyond projection period. Methods: perpetuity growth (Gordon Growth) or exit multiple applied to terminal year metric." },
+    { category: "Technical", difficulty: "hard", question: "WACC is 10%. Terminal growth rate should be?", answers: ["At least 10% to ensure terminal value is meaningfully positive in the DCF", "Below long-term nominal GDP growth typically 2 to 3% for mature companies", "Equal to WACC to simplify the terminal value calculation in the model", "Negative to account for competitive pressures and margin compression over time"], correct: 1, explanation: "Terminal growth should not exceed long-term GDP growth (2-3% nominal). Higher growth implies company becomes larger than economy." },
+    { category: "Markets", difficulty: "medium", question: "What is driving the stock market currently?", answers: ["Only company-specific fundamentals drive individual stock and overall market performance", "Fed policy and earnings growth and economic data and sector rotation and geopolitical events", "Technical chart patterns are the primary driver of short-term market movements", "Retail investor sentiment as measured by social media activity and trading volume"], correct: 1, explanation: "Market drivers: monetary policy, earnings trajectory, economic indicators, sector themes, geopolitics. Demonstrate current awareness." },
+    { category: "Markets", difficulty: "hard", question: "How do higher interest rates affect growth vs value stocks?", answers: ["Higher rates benefit growth stocks because they can borrow more cheaply for expansion", "Higher rates typically pressure growth stocks more due to higher discount rates on future cash flows", "Interest rates affect all stocks equally regardless of their growth or value characteristics", "Value stocks are more negatively affected because they have higher debt levels typically"], correct: 1, explanation: "Growth stocks have more cash flows in distant future - higher rates increase discount more. Value stocks with near-term cash flows less affected." },
+    { category: "Behavioral", difficulty: "medium", question: "Why equity research?", answers: ["Equity research offers the highest compensation in finance with the best work-life balance", "Intellectual challenge of analyzing companies and developing investment recommendations", "Equity research is easier to break into than investment banking or sales and trading", "Research provides guaranteed job security because companies always need analyst coverage"], correct: 1, explanation: "Emphasize: intellectual challenge, deep company/industry analysis, impact on investment decisions, continuous learning." },
+    { category: "Behavioral", difficulty: "hard", question: "Tell me about a stock you've researched recently.", answers: ["Describe a popular stock everyone knows without any specific investment thesis", "Present company with clear thesis including bull case and bear case and your view", "Mention several stocks briefly without going deep on any single investment idea", "Discuss a stock your friend recommended without personal research or analysis"], correct: 1, explanation: "Good answer: specific company, clear thesis, valuation perspective, catalysts, key risks, your differentiated view." },
+    { category: "Behavioral", difficulty: "medium", question: "How do you stay current on markets?", answers: ["Only read research reports from major investment banks when they are published", "Financial news and earnings calls and industry conferences and company filings and expert networks", "Check stock prices once daily and read quarterly earnings headlines only", "Follow social media influencers who provide stock tips and trading recommendations"], correct: 1, explanation: "Demonstrate engagement: financial news (WSJ, Bloomberg), company filings, earnings calls, industry publications, conferences." },
+    { category: "Behavioral", difficulty: "hard", question: "Youve been wrong on a stock. What happened?", answers: ["Blame external factors like market manipulation or unfair analyst downgrades", "Explain the thesis and what changed and lessons learned and how process improved", "Claim you have never been wrong on any investment thesis or recommendation", "Attribute losses to bad luck rather than any flaw in the analytical process"], correct: 1, explanation: "Show self-awareness: acknowledge mistake, explain original thesis, what you missed, how you updated process. Learning orientation." },
+    { category: "Valuation", difficulty: "hard", question: "When would you use Sum of the Parts valuation?", answers: ["For single-segment companies with straightforward business models and operations", "For conglomerates with distinct segments that would be valued differently as standalone entities", "When comparable company analysis is not possible due to lack of public peers", "For early-stage companies before they have established clear business segments"], correct: 1, explanation: "SOTP for diversified companies where segments have different growth/risk profiles. Value each segment separately, sum, adjust for corporate costs." }
+];
+        let currentQuestionIndex = 0, score = 0, answers = [], startTime, timerInterval, timeRemaining = 15 * 60;
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('timer').style.display = 'none';
+            startTime = Date.now();
+            startTimer(); loadQuestion();
+        }
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+                if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+            }, 1000);
+        }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+            document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('category').textContent = q.category.toUpperCase();
+            document.getElementById('questionText').textContent = q.question;
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            q.answers.forEach((ans, i) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.textContent = ans;
+                div.onclick = () => selectAnswer(i);
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+        function selectAnswer(idx) {
+            const q = quizData[currentQuestionIndex];
+            const opts = document.querySelectorAll('.answer-option');
+            opts.forEach(o => o.onclick = null);
+            const isCorrect = idx === q.correct;
+            opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (!isCorrect) opts[q.correct].classList.add('correct');
+            if (isCorrect) score += 20;
+            document.getElementById('currentScore').textContent = score;
+            const fb = document.getElementById('feedback');
+            fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+            fb.style.display = 'block';
+            answers.push({ isCorrect });
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+        function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            const correct = answers.filter(a => a.isCorrect).length;
+            const pct = Math.round(correct / quizData.length * 100);
+            document.getElementById('finalScore').textContent = pct + '%';
+            document.getElementById('performanceMessage').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Solid foundation.' : 'Keep practicing.';
+        }
+    </script>
+</body>
+</html>

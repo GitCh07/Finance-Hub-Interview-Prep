@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Banking Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --silver: #C0C0C0; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy) 0%, var(--dark-green) 100%); color: var(--cream); min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212, 175, 55, 0.03) 2px, rgba(212, 175, 55, 0.03) 4px), repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(212, 175, 55, 0.03) 2px, rgba(212, 175, 55, 0.03) 4px); animation: gridScroll 20s linear infinite; z-index: 0; pointer-events: none; }
+        @keyframes gridScroll { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 900; background: linear-gradient(135deg, var(--gold) 0%, var(--silver) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .sector-badge { display: inline-block; padding: 8px 20px; background: rgba(212, 175, 55, 0.2); border: 2px solid var(--gold); border-radius: 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .back-btn { display: inline-block; padding: 12px 30px; background: transparent; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; transition: all 0.3s ease; }
+        .back-btn:hover { background: var(--gold); color: var(--deep-navy); transform: translateX(-5px); }
+        .start-screen { text-align: center; padding: 60px 40px; background: rgba(10, 61, 44, 0.4); border: 2px solid var(--gold); border-radius: 8px; backdrop-filter: blur(10px); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 40px 0; }
+        .stat-box { background: rgba(212, 175, 55, 0.1); padding: 20px; border-radius: 4px; border: 1px solid var(--gold); transition: all 0.3s ease; }
+        .stat-box:hover { transform: translateY(-5px); background: rgba(212, 175, 55, 0.2); }
+        .stat-number { font-size: 48px; font-weight: 700; color: var(--gold); font-family: 'IBM Plex Mono', monospace; }
+        .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-top: 10px; }
+        .btn { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; padding: 18px 48px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease; margin: 10px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4); }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .quiz-container { display: none; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(212, 175, 55, 0.2); border-radius: 10px; margin-bottom: 40px; overflow: hidden; border: 1px solid var(--gold); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--emerald)); border-radius: 10px; transition: width 0.5s ease; box-shadow: 0 0 20px var(--gold); }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 30px; font-family: 'IBM Plex Mono', monospace; flex-wrap: wrap; gap: 10px; }
+        .score-item { padding: 15px 30px; background: rgba(10, 61, 44, 0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; margin-bottom: 5px; }
+        .score-value { font-size: 24px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10, 61, 44, 0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 40px; margin-bottom: 30px; }
+        .question-category { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; padding: 6px 12px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; margin-bottom: 20px; font-weight: 700; }
+        .question-text { font-size: 20px; line-height: 1.6; margin: 20px 0 30px 0; color: var(--cream); font-family: 'IBM Plex Mono', monospace; }
+        .answers-container { display: grid; gap: 15px; }
+        .answer-option { padding: 20px 24px; background: rgba(245, 241, 232, 0.05); border: 2px solid rgba(212, 175, 55, 0.3); border-radius: 6px; cursor: pointer; transition: all 0.3s ease; }
+        .answer-option:hover { background: rgba(212, 175, 55, 0.15); border-color: var(--gold); transform: translateX(5px); }
+        .answer-option.correct { background: rgba(80, 200, 120, 0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139, 0, 0, 0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 6px; font-size: 14px; line-height: 1.6; display: none; }
+        .feedback.correct { background: rgba(80, 200, 120, 0.2); border: 1px solid var(--emerald); }
+        .feedback.incorrect { background: rgba(139, 0, 0, 0.2); border: 1px solid var(--blood-red); }
+        .results-screen { display: none; text-align: center; padding: 60px 40px; background: rgba(10, 61, 44, 0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .results-title { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); margin-bottom: 20px; }
+        .final-score { font-size: 96px; font-weight: 700; color: var(--gold); font-family: 'IBM Plex Mono', monospace; margin: 30px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 15px 25px; background: rgba(10, 61, 44, 0.9); border: 2px solid var(--gold); border-radius: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 700; color: var(--gold); z-index: 1000; display: none; }
+        .difficulty-badge { display: inline-block; padding: 4px 10px; border-radius: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-left: 10px; }
+        .difficulty-easy { background: var(--emerald); color: var(--deep-navy); }
+        .difficulty-medium { background: var(--gold); color: var(--deep-navy); }
+        .difficulty-hard { background: var(--blood-red); color: var(--cream); }
+        @media (max-width: 768px) { .header h1 { font-size: 36px; } .question-card { padding: 25px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <div class="sector-badge">🏦 Investment Banking</div>
+            <h1>IB INTERVIEW QUIZ</h1>
+        </div>
+        <div class="start-screen" id="startScreen">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 36px; color: var(--gold); margin-bottom: 30px;">Master Investment Banking Interviews</h2>
+            <p style="font-size: 16px; line-height: 1.8; margin: 20px 0; opacity: 0.9;">35 questions covering Valuation, M&A, LBO, Accounting, and Technical Skills. Real questions from Goldman Sachs, Morgan Stanley, JPMorgan, and top bulge brackets.</p>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-number">35</div><div class="stat-label">Questions</div></div>
+                <div class="stat-box"><div class="stat-number">18</div><div class="stat-label">Minutes</div></div>
+                <div class="stat-box"><div class="stat-number">6</div><div class="stat-label">Categories</div></div>
+            </div>
+            <div style="margin-top: 40px;">
+                <button class="btn" onclick="startQuiz()">Start Quiz</button>
+                <button class="btn btn-secondary" onclick="showInstructions()">Instructions</button>
+            </div>
+        </div>
+        <div class="quiz-container" id="quizContainer">
+            <div class="timer" id="timer">18:00</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-label">Question</div><div class="score-value" id="currentQuestion">1/35</div></div>
+                <div class="score-item"><div class="score-label">Score</div><div class="score-value" id="currentScore">0</div></div>
+                <div class="score-item"><div class="score-label">Streak</div><div class="score-value" id="streak">0🔥</div></div>
+            </div>
+            <div class="question-card" id="questionCard">
+                <span class="question-category" id="category">LOADING...</span>
+                <span class="difficulty-badge difficulty-medium" id="difficulty">Medium</span>
+                <div class="question-text" id="questionText">Loading question...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question →</button>
+            </div>
+        </div>
+        <div class="results-screen" id="resultsScreen">
+            <div class="results-title">Quiz Complete!</div>
+            <div class="final-score" id="finalScore">0%</div>
+            <div style="font-size: 24px; margin: 20px 0;" id="performanceMessage"></div>
+            <div class="stats-grid" style="max-width: 800px; margin: 40px auto;">
+                <div class="stat-box"><div class="stat-number" id="correctAnswers">0</div><div class="stat-label">Correct</div></div>
+                <div class="stat-box"><div class="stat-number" id="totalTime">0:00</div><div class="stat-label">Time</div></div>
+                <div class="stat-box"><div class="stat-number" id="accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+            </div>
+            <div style="margin-top: 40px;">
+                <button class="btn" onclick="location.reload()">Retake Quiz</button>
+                <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        const quizData = [
+            { category: "Valuation", difficulty: "medium", question: "Walk me through a DCF.", answers: ["Project earnings, apply P/E multiple", "Project free cash flows, discount to present value using WACC, add terminal value", "Calculate book value and apply industry multiple", "Sum the parts of each business segment"], correct: 1, explanation: "DCF: (1) Project unlevered FCF (typically 5-10 years), (2) Calculate terminal value (perpetuity or exit multiple), (3) Discount all cash flows to present using WACC, (4) Sum to get enterprise value, (5) Subtract net debt for equity value." },
+            { category: "Valuation", difficulty: "hard", question: "What's the formula for Unlevered Free Cash Flow?", answers: ["Net Income + D&A - CapEx - Change in NWC", "EBIT × (1 - Tax Rate) + D&A - CapEx - Change in NWC", "EBITDA - CapEx", "Revenue - Operating Expenses"], correct: 1, explanation: "UFCF = EBIT × (1 - Tax Rate) + D&A - CapEx - ∆NWC. Start with EBIT (pre-interest), tax-effect it, add back non-cash D&A, subtract capital expenditures and working capital investments. This is cash available to all capital providers." },
+            { category: "Valuation", difficulty: "medium", question: "When would you use a Sum-of-the-Parts valuation?", answers: ["For every company regardless of structure", "For conglomerates with distinct business segments that would be valued differently standalone", "Only for financial institutions", "When DCF is not possible"], correct: 1, explanation: "SOTP: used for diversified companies where segments have different growth/risk profiles (e.g., GE, Berkshire). Value each segment separately using appropriate methodology/multiples, sum values, adjust for corporate costs. Captures conglomerate discount/premium." },
+            { category: "Valuation", difficulty: "hard", question: "Company has $100M EBITDA, 4x Debt/EBITDA, 10x EV/EBITDA. Equity value?", answers: ["$1,000M - just EV", "$600M - EV minus debt", "$400M - debt only", "$1,400M - EV plus debt"], correct: 1, explanation: "EV = 10 × $100M = $1,000M. Debt = 4 × $100M = $400M. Equity Value = EV - Net Debt = $1,000M - $400M = $600M. (Assuming no cash for simplicity; otherwise Equity = EV - Debt + Cash)." },
+            { category: "Valuation", difficulty: "medium", question: "Why might you use EV/EBITDA instead of P/E?", answers: ["P/E is always better than EV/EBITDA", "EV/EBITDA is capital structure neutral and excludes non-cash charges, better for comparing companies with different leverage", "EV/EBITDA only works for private companies", "P/E is too complicated to calculate"], correct: 1, explanation: "EV/EBITDA advantages: (1) Capital structure neutral - unaffected by debt levels, (2) Excludes D&A differences, (3) Works for negative earnings companies. P/E affected by leverage, accounting choices, and requires positive earnings." },
+            { category: "Valuation", difficulty: "hard", question: "Youre valuing a company with significant NOLs. How does this affect your DCF?", answers: ["NOLs have no impact on valuation", "No tax shield benefit should be modeled", "Reduce cash taxes until NOLs exhausted, increasing near-term FCF; be careful not to double-count", "Always use statutory tax rate regardless of NOLs"], correct: 2, explanation: "NOLs reduce cash taxes, increasing FCF until exhausted. Model: (1) Track NOL balance, (2) Apply to reduce taxable income, (3) Once depleted, taxes normalize. Dont double-count by also reducing WACC. Value NOLs based on timing and probability of utilization." },
+            { category: "M&A", difficulty: "medium", question: "What are the main types of synergies in M&A?", answers: ["Only cost synergies matter", "Revenue synergies, cost synergies, and financial synergies", "Synergies are theoretical and never realized", "Tax synergies only"], correct: 1, explanation: "Synergy types: (1) Cost synergies - headcount reduction, facility consolidation, procurement savings (most reliable), (2) Revenue synergies - cross-selling, market access (harder to achieve), (3) Financial synergies - lower cost of capital, tax benefits. Typically 2-3 years to fully realize." },
+            { category: "M&A", difficulty: "hard", question: "Acquirer stock at $50, target at $30, exchange ratio 0.8. Premium paid?", answers: ["60% premium", "33% premium - ($40 offer - $30) / $30", "20% premium", "No premium - its a stock deal"], correct: 1, explanation: "Offer value = 0.8 × $50 = $40 per target share. Premium = ($40 - $30) / $30 = 33%. Stock deals still involve premiums - the exchange ratio determines value delivered. Target shareholders receive $40 of acquirer stock for $30 of target stock." },
+            { category: "M&A", difficulty: "medium", question: "What is accretion/dilution analysis?", answers: ["Analyzing share dilution from stock issuance only", "Determining if combined EPS is higher (accretive) or lower (dilutive) than acquirer standalone EPS post-deal", "Only relevant for cash deals", "Measuring synergy achievement"], correct: 1, explanation: "Accretion/dilution: Compare acquirer pro forma EPS to standalone. Accretive if PF EPS > standalone (good). Dilutive if PF EPS < standalone. Affected by: deal price, financing mix, synergies, target earnings. Key metric for stock deal assessment." },
+            { category: "M&A", difficulty: "hard", question: "Cash deal typically more accretive than stock deal when:", answers: ["Always more accretive regardless of conditions", "Acquirer P/E is lower than target P/E", "Acquirer P/E is higher than target P/E - buying cheap earnings with expensive currency", "Accretion is the same regardless of financing"], correct: 2, explanation: "High P/E acquirer using stock: selling expensive shares to buy cheaper earnings = accretive. Using cash (debt): paying interest on debt. If targets earnings yield > after-tax cost of debt, cash accretive. Stock better when acquirer P/E high relative to target and cost of debt." },
+            { category: "M&A", difficulty: "medium", question: "What is a fairness opinion?", answers: ["Legal guarantee that deal will close", "Analysis by investment bank opining that deal price is fair from financial point of view", "Regulatory approval for merger", "Shareholders vote on deal fairness"], correct: 1, explanation: "Fairness opinion: investment bank provides opinion to target board that price is fair to shareholders from financial perspective. Provides liability protection for board. Based on valuation analysis (DCF, comps, precedents). Required for fiduciary duty." },
+            { category: "M&A", difficulty: "hard", question: "Strategic buyer typically pays more than financial buyer because:", answers: ["Strategics have more cash available", "Strategics can realize synergies that financial buyers cannot, justifying higher price", "Financial buyers are more disciplined", "Regulatory reasons require higher prices"], correct: 1, explanation: "Strategics can capture: (1) Cost synergies from overlap elimination, (2) Revenue synergies from combined platform, (3) Strategic value (competitor removal, market access). Financial buyers rely on leverage and operational improvements - no synergies. Synergy value flows partially to target as premium." },
+            { category: "LBO", difficulty: "medium", question: "What are the key value creation levers in an LBO?", answers: ["Only leverage drives returns", "Debt paydown, EBITDA growth, multiple expansion", "Stock buybacks and dividends", "Cost cutting only"], correct: 1, explanation: "LBO value creation: (1) Debt paydown - FCF pays down debt, increasing equity, (2) EBITDA growth - revenue growth and margin expansion, (3) Multiple expansion - buy at 8x, sell at 10x. Leverage amplifies equity returns. Best deals have all three working." },
+            { category: "LBO", difficulty: "hard", question: "PE firm buys at 8x EBITDA, 60% debt. EBITDA doubles, exit at 10x, all debt repaid. Equity return?", answers: ["2.5x - EBITDA doubled and multiple expanded", "5x - all factors combined with leverage effect", "4x - simple calculation", "10x - multiple times EBITDA growth"], correct: 1, explanation: "Entry: 8x EBITDA @ 60% debt = 3.2x equity (0.4 × 8). Exit: EBITDA 2x, multiple 10x = 20x original EBITDA in EV. No debt = all equity. Return = 20x / (0.4 × 8x) = 20/3.2 = 6.25x. Leverage amplified all value creation into equity returns." },
+            { category: "LBO", difficulty: "medium", question: "What types of debt are used in an LBO?", answers: ["Only bank loans", "Senior secured (revolver, term loans), subordinated debt (mezzanine, high yield bonds)", "Equity only with debt features", "Government loans"], correct: 1, explanation: "LBO debt stack: (1) Senior secured - bank revolver (liquidity), Term Loan A/B (amortizing/bullet), (2) Senior unsecured bonds, (3) Subordinated - mezzanine, high yield bonds. Seniority determines repayment priority and interest rate. Mix depends on market conditions and deal size." },
+            { category: "LBO", difficulty: "hard", question: "What credit metrics do lenders focus on for LBO financing?", answers: ["Only revenue growth", "Debt/EBITDA, Interest Coverage (EBITDA/Interest), Fixed Charge Coverage, Debt/Equity", "P/E ratio and book value", "Customer metrics only"], correct: 1, explanation: "Key credit metrics: (1) Debt/EBITDA - leverage level (typically 4-6x for LBOs), (2) Interest Coverage - ability to service debt (EBITDA/Interest > 2x), (3) Fixed Charge Coverage - includes mandatory amortization, (4) Debt/Equity - cushion for lenders. Covenant levels set based on projections with headroom." },
+            { category: "Accounting", difficulty: "medium", question: "Walk through how $10 of depreciation flows through the statements.", answers: ["Only affects balance sheet", "IS: EBIT down $10, NI down less due to tax savings. CFS: add back to operating CF. BS: PP&E down $10, retained earnings down by after-tax amount", "Depreciation has no cash impact so no effect", "Only income statement affected"], correct: 1, explanation: "IS: D&A expense reduces EBIT by $10, reduces NI by $10 × (1-tax rate) = $7.50 (at 25% tax). CFS: Add back $10 to CFO (non-cash). BS: PP&E down $10, Cash up $2.50 net, RE down $7.50. All statements connect and balance." },
+            { category: "Accounting", difficulty: "hard", question: "Company capitalizes vs expenses $50M R&D. Impact on Year 1 financials?", answers: ["No difference in impact", "Capitalizing: higher NI (no immediate expense), lower CFO (investing outflow), higher assets", "Capitalizing always reduces assets", "Only affects Year 2 and beyond"], correct: 1, explanation: "Capitalize: IS - no R&D expense (higher NI). CFS - $50M outflow in CFI not CFO (CFO higher). BS - $50M asset created. Future years: amortization expense reduces NI. Expensing: immediate $50M expense, lower NI, CFO outflow, no asset. Capitalizing front-loads earnings." },
+            { category: "Accounting", difficulty: "medium", question: "What is working capital and why does it matter?", answers: ["Same as total capital", "Current Assets minus Current Liabilities - measures short-term liquidity and operational efficiency", "Only includes cash", "Long-term assets minus long-term liabilities"], correct: 1, explanation: "Working capital = Current Assets (cash, receivables, inventory) - Current Liabilities (payables, accrued expenses). Measures: liquidity, operational efficiency, cash tied up in operations. Changes affect FCF - increasing WC uses cash, decreasing WC generates cash." },
+            { category: "Accounting", difficulty: "hard", question: "Company issues $100M debt at par. Walk through the statements.", answers: ["Only affects income statement", "IS: No immediate impact. CFS: $100M inflow in financing. BS: Cash up $100M, Debt up $100M", "Debt issuance reduces equity", "Only future periods affected by interest"], correct: 1, explanation: "At issuance: IS - no P&L impact (interest starts accruing). CFS - $100M financing inflow. BS - Cash +$100M, Debt +$100M. Future periods: interest expense on IS, interest paid in CFO, debt principal unchanged until repayment. OID would add complexity." },
+            { category: "Technical", difficulty: "medium", question: "How do you calculate WACC?", answers: ["Simple average of debt and equity costs", "(E/V × Re) + (D/V × Rd × (1-T)) - weighted average of after-tax cost of debt and equity", "Risk-free rate plus market premium", "CAPM only"], correct: 1, explanation: "WACC = (E/V × Re) + (D/V × Rd × (1-T)). E = equity value, D = debt value, V = E+D, Re = cost of equity (CAPM), Rd = cost of debt, T = tax rate. Debt is tax-adjusted because interest is deductible. Use market values, not book values." },
+            { category: "Technical", difficulty: "hard", question: "Company beta is 1.2, risk-free 4%, market premium 6%. Cost of equity?", answers: ["10% - simple addition", "11.2% using CAPM formula", "7.2% - risk-free plus beta", "14.4% - beta times premium"], correct: 1, explanation: "CAPM: Re = Rf + β × (Rm - Rf) = 4% + 1.2 × 6% = 4% + 7.2% = 11.2%. Beta of 1.2 means stock is 20% more volatile than market, requiring higher return. Cost of equity is return shareholders require for bearing equity risk." },
+            { category: "Technical", difficulty: "medium", question: "What is Enterprise Value and how is it calculated?", answers: ["Market cap only", "Market Cap + Debt - Cash + Preferred + Minority Interest", "Book value of assets", "DCF terminal value"], correct: 1, explanation: "EV = Market Cap + Total Debt - Cash + Preferred Stock + Minority Interest. Represents total firm value to all capital providers. Cash subtracted because acquirer gets it. Minorities added because consolidated financials include their share of earnings." },
+            { category: "Technical", difficulty: "hard", question: "When would EV/EBITDA be misleading?", answers: ["Never misleading", "Capital intensive businesses, different D&A policies, significant working capital differences, or when CapEx >> D&A", "For all service companies", "When company has debt"], correct: 1, explanation: "EV/EBITDA misleading when: (1) CapEx significantly differs from D&A (growing companies), (2) Different accounting policies inflate/deflate EBITDA, (3) Working capital intensive businesses, (4) Significant lease obligations (now mostly capitalized). Consider EV/EBIT or EV/FCF as alternatives." },
+            { category: "Technical", difficulty: "medium", question: "What happens to EV in an all-cash acquisition?", answers: ["EV decreases by cash paid", "EV stays approximately the same - cash leaves but equity value transfers", "EV doubles", "EV becomes zero"], correct: 1, explanation: "Acquirer: Cash decreases, but owns target equity (investment increases). EV = Market Cap + Debt - Cash. Cash down, but market cap may increase (if deal value-creating). Target: EV essentially transferred to acquirer. Combined EV ≈ sum of parts plus synergies minus premium paid." },
+            { category: "Deal Process", difficulty: "medium", question: "What are the main phases of a sell-side M&A process?", answers: ["Just find a buyer and close", "Preparation, marketing, due diligence, negotiation, signing, closing", "Only due diligence matters", "No formal process exists"], correct: 1, explanation: "Phases: (1) Preparation - CIM, data room, management presentation, (2) Marketing - contact buyers, distribute teasers/CIM, (3) First round bids, (4) Management meetings, due diligence, (5) Final bids, (6) Negotiate definitive agreement, (7) Sign, (8) Regulatory/shareholder approvals, (9) Close." },
+            { category: "Deal Process", difficulty: "hard", question: "What's in a Confidential Information Memorandum (CIM)?", answers: ["Just financial statements", "Executive summary, investment highlights, business description, financials, industry overview, growth opportunities", "Only legal disclaimers", "List of potential buyers"], correct: 1, explanation: "CIM contents: (1) Disclaimer/confidentiality, (2) Executive summary, (3) Investment highlights/thesis, (4) Business overview - products, customers, operations, (5) Industry analysis, (6) Growth strategy, (7) Financial performance and projections, (8) Management team. Designed to create buyer interest." },
+            { category: "Behavioral", difficulty: "medium", question: "Why investment banking?", answers: ["Only for the money", "Steep learning curve, exposure to complex transactions, work with senior executives, foundation for finance career", "Best work-life balance in finance", "Easiest job to get"], correct: 1, explanation: "Strong answer: fast-paced learning environment, exposure to significant transactions, work with senior leaders, develop technical and client skills, strong exit opportunities. Show understanding of role demands and genuine interest in M&A/capital markets work." },
+            { category: "Behavioral", difficulty: "hard", question: "Tell me about a time you worked on a team with conflict.", answers: ["Ive never experienced team conflict", "Describe specific situation, your role, how you addressed it constructively, and positive outcome", "I always avoid conflict situations", "Blame teammates for all problems"], correct: 1, explanation: "STAR format: Situation - describe context. Task - your responsibility. Action - specific steps YOU took (active listening, finding common ground, proposing solutions). Result - positive outcome and what you learned. Shows maturity and interpersonal skills." },
+            { category: "Behavioral", difficulty: "medium", question: "Walk me through your resume.", answers: ["Read each line item chronologically", "Hit key highlights showing progression, connect experiences to IB skills, end with why youre here and excited about role", "Focus only on GPA and school", "Skip over any gaps or weak points"], correct: 1, explanation: "Structure: (1) Brief background, (2) Key experiences with specific achievements, (3) Connect dots to IB skills (analytical, attention to detail, work ethic), (4) Why this firm, (5) Why IB now. Be concise (2-3 minutes), highlight unique aspects, show intentional career progression." },
+            { category: "Markets", difficulty: "medium", question: "Where do you think interest rates are headed and why?", answers: ["Rates dont affect investment banking", "Give thoughtful view based on inflation, Fed policy, economic data, and market expectations", "Just guess a direction without reasoning", "Rates are impossible to predict so dont answer"], correct: 1, explanation: "Strong answer: (1) Current rate environment, (2) Key factors - inflation trends, employment, Fed guidance, (3) Your view with reasoning, (4) Acknowledge uncertainty, (5) Implications for M&A/capital markets activity. Shows market awareness without overconfidence." },
+            { category: "Markets", difficulty: "hard", question: "Discuss a recent M&A deal and give your perspective.", answers: ["I dont follow deals", "Describe deal, strategic rationale, valuation, synergies, risks, and whether you think it makes sense", "Just name a deal without analysis", "Criticize the advisors"], correct: 1, explanation: "Framework: (1) Deal overview - parties, size, structure, (2) Strategic rationale - why does this make sense? (3) Valuation - premium, multiples, (4) Synergies and risks, (5) Your view - good deal? winners/losers? Shows you follow markets and can analyze transactions." },
+            { category: "Markets", difficulty: "medium", question: "How would rising interest rates affect M&A activity?", answers: ["No impact on M&A", "Higher rates increase borrowing costs, reduce LBO activity, pressure valuations, but may create distressed opportunities", "M&A increases in all rate environments", "Only affects public markets"], correct: 1, explanation: "Higher rates: (1) LBO financing more expensive - reduces sponsor activity, (2) Higher discount rates - lower DCF values, (3) Multiple compression, (4) More distressed opportunities, (5) Strategic buyers with cash may have advantage. 2022-23 showed rate impact clearly." }
+        ];
+        let currentQuestionIndex = 0, score = 0, streak = 0, answers = [], startTime, timerInterval, timeRemaining = 18 * 60;
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('timer').style.display = 'none';
+            currentQuestionIndex = 0; score = 0; streak = 0; answers = []; startTime = Date.now();
+            startTimer(); loadQuestion();
+        }
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const m = Math.floor(timeRemaining / 60), s = timeRemaining % 60;
+                document.getElementById('timer').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+                if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+            }, 1000);
+        }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+            document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('streak').textContent = streak > 0 ? streak + '🔥' : '0';
+            document.getElementById('category').textContent = q.category.toUpperCase();
+            document.getElementById('difficulty').textContent = q.difficulty;
+            document.getElementById('difficulty').className = 'difficulty-badge difficulty-' + q.difficulty;
+            document.getElementById('questionText').textContent = q.question;
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            q.answers.forEach((a, i) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.textContent = a;
+                div.onclick = () => selectAnswer(i);
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+        function selectAnswer(idx) {
+            const q = quizData[currentQuestionIndex];
+            const opts = document.querySelectorAll('.answer-option');
+            opts.forEach(o => o.onclick = null);
+            const correct = idx === q.correct;
+            opts[idx].classList.add(correct ? 'correct' : 'incorrect');
+            if (!correct) opts[q.correct].classList.add('correct');
+            if (correct) {
+                const pts = q.difficulty === 'easy' ? 10 : q.difficulty === 'medium' ? 20 : 30;
+                score += pts; streak++;
+                document.getElementById('currentScore').textContent = score;
+                document.getElementById('streak').textContent = streak + '🔥';
+            } else { streak = 0; document.getElementById('streak').textContent = '0'; }
+            const fb = document.getElementById('feedback');
+            fb.className = 'feedback ' + (correct ? 'correct' : 'incorrect');
+            fb.innerHTML = '<strong>' + (correct ? '✓ Correct!' : '✗ Incorrect') + '</strong><br>' + q.explanation;
+            fb.style.display = 'block';
+            answers.push({ question: q.question, selected: idx, correct: q.correct, isCorrect: correct });
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+        function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            const correct = answers.filter(a => a.isCorrect).length;
+            const pct = Math.round(correct / answers.length * 100);
+            const time = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(time / 60), s = time % 60;
+            document.getElementById('finalScore').textContent = pct + '%';
+            document.getElementById('correctAnswers').textContent = correct + '/' + answers.length;
+            document.getElementById('totalTime').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+            document.getElementById('accuracy').textContent = pct + '%';
+            let msg = '';
+            if (pct >= 90) msg = '🏆 Outstanding! Goldman ready.';
+            else if (pct >= 80) msg = '🎯 Excellent! Strong IB candidate.';
+            else if (pct >= 70) msg = '💪 Solid performance. Keep refining.';
+            else if (pct >= 60) msg = '📚 Good foundation. More practice needed.';
+            else msg = '⚠️ Review fundamentals and retake.';
+            document.getElementById('performanceMessage').textContent = msg;
+        }
+        function showInstructions() { alert('📚 IB INTERVIEW QUIZ\n\n• 35 questions on Valuation, M&A, LBO, Accounting\n• 18-minute limit\n• Points: Easy 10, Medium 20, Hard 30\n\nGood luck! 🚀'); }
+    </script>
+</body>
+</html>

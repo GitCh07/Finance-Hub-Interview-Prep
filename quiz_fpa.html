@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FP&A Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --silver: #C0C0C0; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy) 0%, var(--dark-green) 100%); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 900; background: linear-gradient(135deg, var(--gold) 0%, var(--silver) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .sector-badge { display: inline-block; padding: 8px 20px; background: rgba(212, 175, 55, 0.2); border: 2px solid var(--gold); border-radius: 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .back-btn { display: inline-block; padding: 12px 30px; background: transparent; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .start-screen { text-align: center; padding: 60px 40px; background: rgba(10, 61, 44, 0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 40px 0; }
+        .stat-box { background: rgba(212, 175, 55, 0.1); padding: 20px; border-radius: 4px; border: 1px solid var(--gold); }
+        .stat-number { font-size: 48px; font-weight: 700; color: var(--gold); }
+        .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-top: 10px; }
+        .btn { font-size: 16px; font-weight: 700; padding: 18px 48px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 10px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .quiz-container { display: none; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(212, 175, 55, 0.2); border-radius: 10px; margin-bottom: 40px; }
+        .progress-fill { height: 100%; background: var(--gold); border-radius: 10px; transition: width 0.5s ease; }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
+        .score-item { padding: 15px 30px; background: rgba(10, 61, 44, 0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; margin-bottom: 5px; }
+        .score-value { font-size: 24px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10, 61, 44, 0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 40px; margin-bottom: 30px; }
+        .question-category { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; padding: 6px 12px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; margin-bottom: 20px; font-weight: 700; }
+        .question-text { font-size: 20px; line-height: 1.6; margin: 20px 0 30px 0; }
+        .answers-container { display: grid; gap: 15px; }
+        .answer-option { padding: 20px 24px; background: rgba(245, 241, 232, 0.05); border: 2px solid rgba(212, 175, 55, 0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212, 175, 55, 0.15); border-color: var(--gold); }
+        .answer-option.correct { background: rgba(80, 200, 120, 0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139, 0, 0, 0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 6px; font-size: 14px; line-height: 1.6; display: none; }
+        .feedback.correct { background: rgba(80, 200, 120, 0.2); }
+        .feedback.incorrect { background: rgba(139, 0, 0, 0.2); }
+        .results-screen { display: none; text-align: center; padding: 60px 40px; background: rgba(10, 61, 44, 0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .results-title { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); margin-bottom: 20px; }
+        .final-score { font-size: 96px; font-weight: 700; color: var(--gold); margin: 30px 0; }
+        .difficulty-badge { display: inline-block; padding: 4px 10px; border-radius: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-left: 10px; }
+        .difficulty-easy { background: var(--emerald); color: var(--deep-navy); }
+        .difficulty-medium { background: var(--gold); color: var(--deep-navy); }
+        .difficulty-hard { background: var(--blood-red); color: var(--cream); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>FP&A QUIZ</h1>
+            <div class="sector-badge">Financial Planning & Analysis</div>
+        </div>
+        <div class="start-screen" id="startScreen">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: var(--gold); margin-bottom: 20px;">Financial Planning & Analysis</h2>
+            <p style="font-size: 16px; line-height: 1.8; max-width: 600px; margin: 0 auto;">Test your knowledge of budgeting, forecasting, variance analysis, financial modeling, and FP&A best practices.</p>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-number">28</div><div class="stat-label">Questions</div></div>
+                <div class="stat-box"><div class="stat-number">8</div><div class="stat-label">Categories</div></div>
+            </div>
+            <button class="btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+        <div class="quiz-container" id="quizContainer">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-label">Question</div><div class="score-value" id="currentQuestion">1/28</div></div>
+                <div class="score-item"><div class="score-label">Score</div><div class="score-value" id="currentScore">0</div></div>
+                <div class="score-item"><div class="score-label">Streak</div><div class="score-value" id="streak">0</div></div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">LOADING</span>
+                <span class="difficulty-badge difficulty-medium" id="difficulty">Medium</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question →</button></div>
+        </div>
+        <div class="results-screen" id="resultsScreen">
+            <div class="results-title">Quiz Complete!</div>
+            <div class="final-score" id="finalScore">0%</div>
+            <div id="performanceMessage" style="font-size: 24px; margin: 20px 0;"></div>
+            <div class="stats-grid" style="max-width: 600px; margin: 40px auto;">
+                <div class="stat-box"><div class="stat-number" id="correctAnswers">0</div><div class="stat-label">Correct</div></div>
+                <div class="stat-box"><div class="stat-number" id="accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+            </div>
+            <button class="btn" onclick="location.reload()">Retake Quiz</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Budgeting", difficulty: "medium", question: "What is the primary difference between budgeting and forecasting?", answers: ["Forecasting is used only by accounting teams while budgeting involves all departments across the organization", "Budgeting projects only revenue figures while forecasting covers all three financial statements comprehensively", "Budgeting sets strategic targets for resource allocation while forecasting estimates what will actually be achieved", "Forecasting is performed annually while budgeting is updated on a monthly or quarterly rolling basis"], correct: 2, explanation: "Budgeting establishes a fixed plan with targets and resource allocation aligned to strategy. Forecasting is dynamic, predicting actual outcomes based on current data and market conditions." },
+    { category: "Budgeting", difficulty: "hard", question: "What characterizes zero-based budgeting compared to incremental budgeting?", answers: ["ZBB starts from zero requiring justification for every expense while incremental adjusts prior year figures", "Incremental budgeting eliminates all discretionary spending while ZBB focuses only on essential costs", "ZBB is only applicable to capital expenditures while incremental covers operating expenses exclusively", "Incremental budgeting requires department head approval while ZBB is managed entirely by finance"], correct: 0, explanation: "ZBB requires building the budget from scratch, justifying every expense regardless of prior year. Incremental budgeting takes last years budget and adjusts it by a growth percentage." },
+    { category: "Budgeting", difficulty: "medium", question: "What makes a good budget according to FP&A best practices?", answers: ["A good budget maximizes revenue projections to motivate sales teams while minimizing expense allocations", "A good budget is created solely by finance without department input to ensure objectivity and consistency", "A good budget matches prior year actuals exactly to maintain comparability and simplify variance analysis", "A good budget has buy-in from all departments, is realistic yet aspirational, and tied to strategic plans"], correct: 3, explanation: "Effective budgets require cross-functional buy-in, realistic yet stretch targets, risk adjustments for margin of error, and clear linkage to strategic objectives." },
+    { category: "Budgeting", difficulty: "hard", question: "What are the four common types of budgeting approaches used in FP&A?", answers: ["Static, flexible, master, and departmental budgeting approaches used based on organizational structure", "Incremental, activity-based, value proposition, and zero-based budgeting each with distinct methodologies", "Top-down, bottom-up, hybrid, and rolling budget methodologies based on data flow direction", "Annual, quarterly, monthly, and weekly budgeting cycles based on reporting frequency requirements"], correct: 1, explanation: "The four main budgeting types are: Incremental, Activity-based, Value proposition, and Zero-based. Each serves different organizational needs." },
+    { category: "Forecasting", difficulty: "medium", question: "What is a rolling forecast and how does it differ from a traditional annual budget?", answers: ["A traditional budget is updated monthly while rolling forecasts are created only at year-end for planning", "A rolling forecast continuously updates projections over a set horizon while traditional budgets are fixed", "Rolling forecasts focus exclusively on cash flow while traditional budgets cover all financial statements", "A traditional budget uses driver-based modeling while rolling forecasts rely on historical extrapolation"], correct: 1, explanation: "Rolling forecasts continuously re-forecast and add new periods as time passes. Traditional budgets are created once annually and remain static." },
+    { category: "Forecasting", difficulty: "hard", question: "What are the three main approaches to forecasting revenue in FP&A?", answers: ["Historical trending, regression analysis, and machine learning algorithms for automated predictions", "Qualitative expert judgment, quantitative statistical models, and hybrid combination approaches", "Bottom-up from products and services, top-down from market size, and year-over-year adjustments", "Short-term tactical forecasts, medium-term operational forecasts, and long-term strategic projections"], correct: 2, explanation: "Three revenue forecasting approaches: Bottom-up (individual products with pricing), Top-down (market size to market share), Year-over-year (prior year adjusted by growth)." },
+    { category: "Forecasting", difficulty: "medium", question: "What is driver-based forecasting and why is it valuable?", answers: ["Forecasting that focuses on external market drivers like GDP and inflation rather than company factors", "Forecasting based on key operational metrics that directly influence financial outcomes", "A forecasting method where department heads drive the assumptions without finance involvement", "Forecasting that prioritizes cost drivers over revenue drivers for more conservative projections"], correct: 1, explanation: "Driver-based forecasting links financial projections to operational KPIs. This provides greater accuracy than simply trending historical numbers." },
+    { category: "Forecasting", difficulty: "hard", question: "How should FP&A assess forecast accuracy over time?", answers: ["Rely solely on management feedback about whether forecasts felt reasonable during the planning period", "Focus only on revenue forecast accuracy since expense forecasts are less critical to business decisions", "Compare prior-period forecasts against actual results and track accuracy trends to improve methodology", "Wait until year-end to assess annual forecast accuracy rather than monitoring monthly or quarterly"], correct: 2, explanation: "Forecast accuracy should be monitored by comparing prior forecasts to actuals, calculating variance metrics, and tracking accuracy over time." },
+    { category: "Variance Analysis", difficulty: "medium", question: "What is the purpose of budget-to-actual variance analysis?", answers: ["To compare actual results against budgeted targets and identify drivers of differences", "To determine executive bonus payouts based on whether budget targets were achieved or exceeded", "To satisfy external audit requirements for financial statement accuracy and regulatory compliance", "To create marketing materials showing company performance relative to competitor benchmarks"], correct: 0, explanation: "Variance analysis compares actuals to budget to understand performance drivers, identify issues and opportunities, and enable course correction." },
+    { category: "Variance Analysis", difficulty: "hard", question: "What types of variances should FP&A analyze for a complete picture?", answers: ["Only revenue variances since they have the largest impact on profitability and shareholder value", "Favorable variances only since unfavorable variances indicate management failures requiring review", "External benchmark variances comparing company performance against industry competitors exclusively", "Actual vs budget, actual vs prior period, actual vs prior year, and actual vs latest forecast"], correct: 3, explanation: "Comprehensive variance analysis includes: Actual vs budget, Actual vs prior month, Actual vs prior year, Actual vs forecast. Each provides different insights." },
+    { category: "Variance Analysis", difficulty: "medium", question: "What is a variance bridge and how is it used?", answers: ["A visual representation breaking down changes between two figures into component drivers like price and volume", "A database connection linking variance data between the ERP system and FP&A reporting tools", "A management approval process required before variance explanations can be finalized and reported", "A reconciliation document ensuring variance calculations tie to audited financial statement figures"], correct: 0, explanation: "A variance bridge visually decomposes changes between two figures into component effects: price variance, volume variance, mix variance, etc." },
+    { category: "Variance Analysis", difficulty: "hard", question: "After identifying variances, what should the FP&A analyst do next?", answers: ["Immediately adjust the forecast to eliminate variances and ensure future accuracy", "Report variances to management without interpretation to avoid bias in the analysis", "Investigate root causes by asking what and why, probe business areas, and test assumptions", "Focus only on material variances exceeding 10% and ignore smaller differences as immaterial"], correct: 2, explanation: "After calculating variances, analysts must investigate: What is driving the variance? Why were targets missed or exceeded? This requires going to business areas and asking questions." },
+    { category: "Financial Modeling", difficulty: "medium", question: "What are the hallmarks of a good FP&A financial model?", answers: ["Maximum complexity to capture every possible business scenario and edge case regardless of usability", "Simple enough for anyone to understand yet complex enough to handle business details clearly", "Identical structure to models used by investment banks to ensure industry standard compliance", "Minimal documentation to keep file sizes small and improve model calculation performance"], correct: 1, explanation: "Good FP&A models balance simplicity and detail: easy to understand and use, yet robust enough for business complexity with clear inputs, outputs, and documentation." },
+    { category: "Financial Modeling", difficulty: "hard", question: "What Excel best practices should be followed in FP&A financial models?", answers: ["Hardcoded numbers throughout the model for faster calculation speed and simpler formula structures", "Circular references encouraged to capture real-world interdependencies between financial items", "Inputs in one place with distinct formatting, clear flow to outputs, and error checks throughout", "Single worksheet design to avoid navigation complexity regardless of model size or scope"], correct: 2, explanation: "Excel best practices: Inputs clearly identified with blue font, Inputs to Calculations to Outputs flow, Error checks for balance sheet and cash flow, Consistent formatting." },
+    { category: "Financial Modeling", difficulty: "medium", question: "What is the difference between sensitivity analysis and scenario analysis?", answers: ["Scenario analysis is performed in Excel while sensitivity analysis requires specialized software", "Sensitivity tests one variable impact while scenario analysis evaluates multiple variables changing together", "Sensitivity analysis is used for short-term forecasts while scenario analysis is only for long-term", "Scenario analysis tests best and worst cases only while sensitivity tests the full range of outcomes"], correct: 1, explanation: "Sensitivity analysis tests how ONE variable affects output. Scenario analysis tests MULTIPLE variables changing together like a recession scenario." },
+    { category: "Financial Modeling", difficulty: "hard", question: "How should scenarios be structured in a financial model?", answers: ["Create separate model files for each scenario to avoid formula complexity and potential errors", "List assumptions for each scenario, use CHOOSE or INDEX functions to switch between cases dynamically", "Manually change input cells each time a different scenario needs to be analyzed and reviewed", "Build scenarios only at year-end for annual planning rather than incorporating into ongoing models"], correct: 1, explanation: "Best practice: List assumptions for Base, Upside, Downside cases, Use CHOOSE/INDEX to dynamically switch scenarios via dropdown, Link live scenario to model inputs." },
+    { category: "Financial Statements", difficulty: "medium", question: "What is the relationship between the three financial statements?", answers: ["Each statement is independent and prepared separately without linkages between accounting periods", "Cash flow statement is derived entirely from balance sheet changes without income statement inputs", "Net income flows from income statement to retained earnings and starts the cash flow statement", "Balance sheet drives both income statement and cash flow statement through depreciation schedules"], correct: 2, explanation: "The three statements are interconnected: Net Income from I/S flows to Retained Earnings on B/S and is the starting point for CFO." },
+    { category: "Financial Statements", difficulty: "hard", question: "Why does Net Income not equal cash flow?", answers: ["Net income is calculated on a tax basis while cash flow uses GAAP accounting standards", "Cash flow only includes operating activities while net income includes investing and financing", "Net income includes non-cash expenses and excludes working capital changes and CapEx impacts", "Net income is an audited figure while cash flow is an internal management estimate only"], correct: 2, explanation: "Net income does not equal cash because: Non-cash items like D&A, Working capital changes, and CapEx uses cash but is not expensed immediately." },
+    { category: "Financial Statements", difficulty: "medium", question: "What does the balance sheet represent?", answers: ["A summary of revenues and expenses over an accounting period showing profitability trends", "A snapshot of assets, liabilities, and shareholders equity at a specific point in time", "A reconciliation of beginning and ending cash balances through operating investing and financing", "A projection of future financial performance based on management assumptions and guidance"], correct: 1, explanation: "The balance sheet shows financial position at ONE point in time. Assets = Liabilities + Equity. It differs from I/S and CFS which show performance OVER a period." },
+    { category: "Excel Tools", difficulty: "medium", question: "What Excel functions are most commonly used in FP&A financial modeling?", answers: ["Only basic SUM and AVERAGE functions to ensure models remain simple and accessible to everyone", "Primarily VBA macros for all calculations to improve processing speed and automation capabilities", "INDEX MATCH, SUMIFS, NPV, IRR, CHOOSE, OFFSET, and dynamic array functions for flexible analysis", "External database queries exclusively since Excel formulas are too limited for financial analysis"], correct: 2, explanation: "Key FP&A Excel functions: INDEX/MATCH, SUMIFS, NPV/IRR, CHOOSE/OFFSET, XLOOKUP, dynamic arrays. Mastery of these enables efficient model building." },
+    { category: "Excel Tools", difficulty: "hard", question: "What FP&A software tools complement Excel in modern finance teams?", answers: ["Planning platforms like Anaplan, Adaptive, Workday, Vena, and Cube that integrate with ERPs", "Only Microsoft Access databases since they integrate seamlessly with Excel spreadsheets", "Exclusively Python programming for all FP&A tasks to replace Excel entirely going forward", "Manual paper-based systems for backup in case technology systems experience failures"], correct: 0, explanation: "Modern FP&A uses planning tools like Anaplan, Adaptive Insights, Workday, Vena, Cube that integrate with ERPs and enable collaboration." },
+    { category: "Excel Tools", difficulty: "medium", question: "What is the purpose of data validation and error checks in FP&A models?", answers: ["To satisfy external audit requirements regardless of internal usefulness for decision making", "To ensure model accuracy by catching formula errors and confirming financial statement integrity", "To slow down model users and prevent unauthorized changes to protected assumptions", "To increase file size and complexity demonstrating the sophistication of the analysis"], correct: 1, explanation: "Error checks ensure model integrity: balance sheet balances, cash flow ties to cash, inputs within valid ranges. These catch errors early and build trust." },
+    { category: "FP&A Process", difficulty: "medium", question: "What are the main objectives of the FP&A function?", answers: ["Exclusively preparing tax returns and ensuring compliance with accounting standards", "Measuring historical performance, forecasting future needs, and communicating financial information", "Managing accounts payable and accounts receivable for optimal working capital management", "Conducting external financial audits and certifying financial statement accuracy for regulators"], correct: 1, explanation: "FP&A objectives: Measure and analyze historical performance, Forecast future business needs, Identify issues and opportunities, Support strategic decision-making." },
+    { category: "FP&A Process", difficulty: "hard", question: "What is the typical FP&A monthly close process?", answers: ["Wait for external auditors to finalize numbers before beginning any internal analysis work", "Gather actuals, perform variance analysis, update forecasts, and present insights to leadership", "Focus exclusively on preparing next months budget without reviewing current period results", "Delegate all analysis to accounting team and focus on strategic projects only"], correct: 1, explanation: "Monthly FP&A close: Gather actuals from ERP, Perform variance analysis, Investigate drivers, Update rolling forecast, Prepare management reporting." },
+    { category: "FP&A Process", difficulty: "medium", question: "How should FP&A present findings to non-finance stakeholders?", answers: ["Use maximum technical jargon to demonstrate financial expertise and analytical sophistication", "Translate complex financial data into clear insights and focus on business implications", "Present raw data tables without interpretation to avoid biasing stakeholder conclusions", "Limit communication to email summaries without interactive discussion or follow-up meetings"], correct: 1, explanation: "Effective FP&A communication requires translating numbers into business insights: Know your audience, Focus on implications, Use clear visualizations." },
+    { category: "Behavioral", difficulty: "medium", question: "Why do you want to work in FP&A?", answers: ["FP&A has the best work-life balance in finance and requires minimal overtime hours", "Its the only finance role available and a stepping stone to more interesting positions", "Combination of analytical work, business partnership, strategic impact, and decision exposure", "FP&A does not require advanced Excel skills unlike investment banking or accounting roles"], correct: 2, explanation: "Strong FP&A motivation: analytical problem-solving, business partnership across functions, strategic influence on decisions, variety of work." },
+    { category: "Behavioral", difficulty: "hard", question: "Tell me about a time you identified an error or issue in financial data.", answers: ["Claim you have never encountered errors because you always produce perfect work consistently", "Describe the specific situation, how you discovered the issue, steps taken, and what you learned", "Blame the accounting team for providing incorrect data without taking ownership of the problem", "Say errors are inevitable and not worth discussing since they happen to everyone regularly"], correct: 1, explanation: "Use STAR format: Situation, Task, Action, Result. Shows attention to detail, problem-solving, and accountability. Emphasize process improvements." },
+    { category: "Behavioral", difficulty: "medium", question: "How do you handle conflicting priorities or tight deadlines in FP&A?", answers: ["Work excessive overtime without informing management about capacity constraints or issues", "Complete tasks in the order received regardless of relative importance or deadline urgency", "Assess urgency and importance, communicate proactively, and focus on highest-impact deliverables", "Delegate all tasks to junior team members to manage your own workload effectively"], correct: 2, explanation: "Effective prioritization: Assess urgency vs importance, Communicate constraints proactively, Focus on highest-impact work, Document trade-offs." }
+];
+
+let currentQuestionIndex = 0, score = 0, streak = 0, answers = [], startTime;
+
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    currentQuestionIndex = 0; score = 0; streak = 0; answers = []; startTime = Date.now();
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('streak').textContent = streak > 0 ? streak + '🔥' : '0';
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('difficulty').textContent = q.difficulty;
+    document.getElementById('difficulty').className = 'difficulty-badge difficulty-' + q.difficulty;
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((a, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = a;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const correct = idx === q.correct;
+    opts[idx].classList.add(correct ? 'correct' : 'incorrect');
+    if (!correct) opts[q.correct].classList.add('correct');
+    if (correct) { score += q.difficulty === 'hard' ? 30 : 20; streak++; }
+    else { streak = 0; }
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('streak').textContent = streak > 0 ? streak + '🔥' : '0';
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (correct ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (correct ? '✓ Correct!' : '✗ Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect: correct });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+
+function endQuiz() {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const correct = answers.filter(a => a.isCorrect).length;
+    const pct = Math.round(correct / answers.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+    document.getElementById('correctAnswers').textContent = correct + '/' + answers.length;
+    document.getElementById('accuracy').textContent = pct + '%';
+    let msg = pct >= 90 ? '🏆 Outstanding! Ready for FP&A leadership.' : pct >= 80 ? '🎯 Excellent! Strong FP&A foundation.' : pct >= 70 ? '💪 Solid performance.' : pct >= 60 ? '📚 Good start. Keep studying.' : '⚠️ Review FP&A fundamentals.';
+    document.getElementById('performanceMessage').textContent = msg;
+}
+    </script>
+</body>
+</html>

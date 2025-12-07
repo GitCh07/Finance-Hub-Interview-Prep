@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hedge Funds Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-family: 'Space Mono'; font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-bar { width: 100%; height: 6px; background: rgba(212,175,55,0.2); border-radius: 10px; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .score-item { padding: 12px 25px; background: rgba(10,61,44,0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; font-weight: 700; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); border-color: var(--gold); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); border: 1px solid var(--emerald); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); border: 1px solid var(--blood-red); }
+        .results-screen { text-align: center; }
+        .final-score { font-size: 72px; font-weight: 700; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; font-size: 20px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>HEDGE FUNDS QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">Master Hedge Fund Interviews</h2>
+            <p>30 questions on Long/Short, Event-Driven, Global Macro, Risk from Citadel, Point72, Millennium.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">15:00</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-value" id="currentQuestion">1/30</div></div>
+                <div class="score-item"><div class="score-value" id="currentScore">0</div></div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next →</button>
+            </div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen">
+            <h2 style="color: var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <div id="performanceMessage"></div>
+            <button class="btn" onclick="location.reload()">Retake Quiz</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Long/Short Equity", difficulty: "medium", question: "What is the primary goal of a long/short equity strategy?", answers: ["Maximize gross exposure to capture the highest possible returns from market direction", "Generate alpha from stock selection while reducing overall market beta exposure", "Maintain net long exposure to benefit from long-term equity market appreciation", "Minimize tracking error versus the S&P 500 benchmark through hedging"], correct: 0, explanation: "Long/short aims to profit from stock selection (alpha) while hedging market risk through short positions, reducing beta dependence." },
+    { category: "Long/Short Equity", difficulty: "hard", question: "Portfolio is 130% long and 80% short. What is gross and net exposure?", answers: ["Gross exposure is 50% which is the difference between long and short positions", "Gross exposure is 210% and net exposure is 50% calculated from sum and difference", "Gross exposure is 80% and net exposure is 130% with long taking priority", "Gross exposure is 100% normalized and net exposure is zero for market neutral"], correct: 1, explanation: "Gross = 130% + 80% = 210% (total capital at risk). Net = 130% - 80% = 50% (directional market exposure)." },
+    { category: "Long/Short Equity", difficulty: "medium", question: "What is a pair trade?", answers: ["Buying a stock and the market index simultaneously to increase gross exposure", "Going long one stock and short a correlated stock to isolate relative performance", "Purchasing both calls and puts on the same underlying to profit from volatility", "Investing in two different sectors that typically move in opposite directions"], correct: 2, explanation: "Pair trade: long one stock, short related stock (same sector/similar business). Profits from relative outperformance, hedged against sector/market moves." },
+    { category: "Long/Short Equity", difficulty: "hard", question: "What risks does a short position face that longs do not?", answers: ["Short positions have limited upside and limited downside similar to long positions", "Shorts face unlimited loss potential and recall risk and short squeeze and borrow costs", "Short positions have more favorable tax treatment but higher transaction costs", "Shorts only face additional regulatory reporting requirements with no return difference"], correct: 1, explanation: "Short risks: unlimited loss potential (stock can rise infinitely), borrow costs, share recall, short squeeze risk, dividend obligations." },
+    { category: "Event-Driven", difficulty: "medium", question: "What is merger arbitrage?", answers: ["Speculating on which companies will be acquired next based on industry analysis", "Capturing the spread between current price and deal price in announced transactions", "Trading volatility around earnings announcements and other corporate events", "Investing in companies undergoing restructuring or bankruptcy proceedings"], correct: 3, explanation: "Merger arb: buy target at discount to deal price, profit when deal closes. Spread reflects deal risk (timing, regulatory, financing)." },
+    { category: "Event-Driven", difficulty: "hard", question: "Stock deal announced: 0.5 acquirer shares per target share. Acquirer at $100, target at $45. Spread?", answers: ["10% spread representing the deal premium offered to target shareholders", "11.1% spread calculated as the difference between offer value and current price", "5% spread which is half the exchange ratio applied to the price difference", "22.2% spread calculated from the full acquirer price minus target price"], correct: 1, explanation: "Offer value = 0.5 × $100 = $50. Spread = ($50 - $45) / $45 = 11.1%. This spread compensates for deal risk and time value." },
+    { category: "Event-Driven", difficulty: "medium", question: "What drives returns in spinoff investing?", answers: ["Spinoffs always trade higher due to management focus creating immediate value", "Forced selling by index funds and misunderstood smaller entities create opportunities", "Parent company stock appreciation after spinoff completion drives most returns", "Regulatory approval processes create arbitrage opportunities in spinoff transactions"], correct: 1, explanation: "Spinoff alpha sources: forced selling (index funds, mandate constraints), analyst neglect, management incentive alignment, hidden value recognition." },
+    { category: "Global Macro", difficulty: "medium", question: "What instruments do global macro funds typically use?", answers: ["Only individual equities selected through fundamental bottom-up research analysis", "Currencies and rates and commodities and equity indices using futures and options and swaps", "Primarily distressed debt and special situations across corporate capital structures", "Convertible bonds and related equity hedges to capture volatility arbitrage"], correct: 0, explanation: "Global macro uses liquid instruments to express macro views: FX forwards, interest rate futures, commodity futures, equity index futures, options, swaps." },
+    { category: "Global Macro", difficulty: "hard", question: "How would you express a view that inflation will rise faster than market expects?", answers: ["Buy nominal Treasury bonds to benefit from flight to quality during inflation", "Go long inflation breakevens or TIPS or commodity exposure or short duration", "Purchase investment grade corporate bonds for their inflation protection features", "Sell equity index puts to collect premium while inflation expectations adjust"], correct: 1, explanation: "Inflation rising faster: buy breakevens (TIPS vs nominals), long commodities, short duration (rates rise), potentially long inflation-linked assets." },
+    { category: "Global Macro", difficulty: "medium", question: "What is carry trade in currency markets?", answers: ["Holding a currency position overnight to capture daily interest accrual only", "Borrowing in low-yield currency to invest in high-yield currency capturing the rate differential", "Trading currency momentum based on technical analysis and trend following signals", "Hedging foreign equity exposure by selling forward contracts in local currency"], correct: 1, explanation: "Carry trade: borrow low-rate currency, invest in high-rate currency. Profit from rate differential if FX stable. Risk: adverse FX moves can exceed carry." },
+    { category: "Distressed", difficulty: "medium", question: "What is the absolute priority rule in bankruptcy?", answers: ["All creditors are paid equally regardless of their position in the capital structure", "Senior claims must be paid in full before junior claims receive any recovery value", "Equity holders have first claim on assets because they own the company legally", "The bankruptcy judge determines payment priority based on creditor cooperation"], correct: 2, explanation: "Absolute priority: senior secured first, then unsecured, then subordinated, then equity. Junior classes get nothing until senior fully satisfied." },
+    { category: "Distressed", difficulty: "hard", question: "Bond trading at 40 cents. Company has $500M senior debt, $200M sub debt, EV estimate $400M. Sub recovery?", answers: ["40% recovery because the bond price reflects expected recovery on the senior debt", "Zero recovery because enterprise value is insufficient to fully pay senior claims", "50% recovery calculated as enterprise value divided by total debt outstanding", "80% recovery because subordinated debt has priority over equity interests"], correct: 1, explanation: "EV $400M < Senior $500M. Seniors recover 80% ($400M/$500M). Subordinated gets nothing - insufficient value to reach junior claims." },
+    { category: "Distressed", difficulty: "medium", question: "What is a loan-to-own strategy?", answers: ["Providing new financing to a company in exchange for equity conversion rights", "Acquiring controlling debt position with intent to convert to equity through restructuring", "Lending against specific collateral with right to seize assets upon default", "Purchasing senior secured loans at par to benefit from contractual protections"], correct: 1, explanation: "Loan-to-own: buy debt at discount, drive restructuring process, convert debt to equity ownership. Requires significant position and restructuring expertise." },
+    { category: "Risk Management", difficulty: "medium", question: "What is position sizing based on volatility?", answers: ["Allocating larger positions to more volatile stocks to maximize potential returns", "Scaling position size inversely to volatility so each position has equal risk contribution", "Setting fixed dollar amounts for all positions regardless of underlying volatility", "Using leverage to equalize notional exposure across all portfolio positions"], correct: 3, explanation: "Volatility-based sizing: equal risk contribution per position. Higher volatility = smaller position. Prevents any single position from dominating portfolio risk." },
+    { category: "Risk Management", difficulty: "hard", question: "How does leverage affect Sharpe ratio?", answers: ["Leverage improves Sharpe ratio by amplifying returns while keeping volatility constant", "Leverage does not change Sharpe ratio as both return and volatility scale proportionally", "Leverage reduces Sharpe ratio because it increases risk faster than it increases return", "Leverage doubles Sharpe ratio when two times leverage is applied to a portfolio"], correct: 1, explanation: "Leverage multiplies both return and volatility equally. Sharpe = (Return - Rf) / Vol. Levered Sharpe ≈ unlevered Sharpe (ignoring financing costs)." },
+    { category: "Risk Management", difficulty: "medium", question: "What is a stop-loss and how should it be set?", answers: ["Automatic order to buy more shares when price falls to a predetermined level", "Predefined exit point to limit losses typically based on volatility or max acceptable loss", "Instruction to the broker to stop trading the position until further notice", "Regulatory requirement to disclose large position decreases to the market"], correct: 1, explanation: "Stop-loss: exit trigger to limit downside. Set based on: ATR multiples, percent of NAV, technical levels. Protects against thesis failures." },
+    { category: "Risk Management", difficulty: "hard", question: "Portfolio Sharpe is 1.5 with 10% vol target. What return is expected above risk-free?", answers: ["15% excess return calculated by multiplying Sharpe ratio by volatility target", "10% excess return because Sharpe ratio represents the return per unit of volatility", "1.5% excess return which equals the Sharpe ratio expressed as a percentage", "6.67% excess return calculated by dividing volatility by the Sharpe ratio"], correct: 0, explanation: "Sharpe = Excess Return / Vol. 1.5 = Excess Return / 10%. Excess Return = 1.5 × 10% = 15% expected return above risk-free rate." },
+    { category: "Portfolio Construction", difficulty: "medium", question: "What is gross exposure limit and why does it matter?", answers: ["Regulatory requirement that all funds must maintain specific exposure levels", "Maximum total long plus short exposure limiting leverage and potential drawdowns", "The target exposure level that portfolio managers should maintain at all times", "Minimum exposure required to generate sufficient returns for limited partners"], correct: 1, explanation: "Gross limit caps total market exposure (long + short). Controls leverage risk - higher gross means more potential for both gains and losses." },
+    { category: "Portfolio Construction", difficulty: "hard", question: "Why might a fund target specific net exposure?", answers: ["Net exposure is always zero for properly hedged equity portfolios", "Net exposure reflects market view and risk tolerance and mandate constraints", "Net exposure should equal gross exposure for optimal portfolio construction", "Net exposure is only relevant for long-only managers not hedge funds"], correct: 1, explanation: "Net exposure reflects directional market view. Higher net = more bullish. Varies by: market outlook, fund mandate, risk tolerance, opportunity set." },
+    { category: "Portfolio Construction", difficulty: "medium", question: "What is factor neutrality and why pursue it?", answers: ["Eliminating all factor exposures results in zero expected returns for the portfolio", "Minimizing unintended factor tilts to isolate alpha from idiosyncratic stock selection", "Maximizing exposure to momentum and value factors simultaneously for diversification", "Maintaining equal weight across all positions regardless of market capitalization"], correct: 1, explanation: "Factor neutrality: hedge out systematic factors (value, momentum, size). Return comes from stock selection alpha, not factor beta. Isolates true skill." },
+    { category: "Fund Structure", difficulty: "medium", question: "What does 2 and 20 mean?", answers: ["2% of profits and 20% of assets under management paid annually as fees", "2% management fee on assets and 20% performance fee on profits above threshold", "2% hurdle rate and 20% clawback provision on underperformance", "2 year lockup period and 20% redemption limit per quarter"], correct: 0, explanation: "2 and 20: 2% annual management fee on AUM plus 20% incentive fee on profits (typically above hurdle rate/high-water mark)." },
+    { category: "Fund Structure", difficulty: "hard", question: "What is a high-water mark and why does it matter?", answers: ["Maximum NAV level that triggers additional management fee payments to GP", "Previous peak NAV that must be exceeded before performance fees are earned again", "Minimum return threshold that must be achieved before any fees are charged", "Target return level communicated to investors during the fundraising process"], correct: 2, explanation: "High-water mark: fund must recover losses before earning new incentive fees. Protects LPs from paying performance fees on recouping previous losses." },
+    { category: "Fund Structure", difficulty: "medium", question: "What is a gate provision?", answers: ["Initial minimum investment required to become a limited partner in the fund", "Limit on redemptions during a period to protect remaining investors from forced selling", "Regulatory barrier to entry that hedge funds must clear before accepting capital", "Fee charged to investors who redeem before the end of the lockup period"], correct: 1, explanation: "Gate limits redemptions (e.g., 25% of fund per quarter). Prevents forced selling of illiquid positions when many investors redeem simultaneously." },
+    { category: "Markets", difficulty: "medium", question: "What causes a short squeeze?", answers: ["Brokers forcing short sellers to cover positions due to margin calls and borrow recalls", "Short interest declining naturally as investors close positions taking profits", "Regulatory intervention requiring all short positions to be closed immediately", "Market makers widening spreads to discourage additional short selling activity"], correct: 0, explanation: "Short squeeze: rapid price rise forces shorts to cover, buying pressure causes further price increase. Triggered by: good news, borrow recall, margin calls." },
+    { category: "Markets", difficulty: "hard", question: "How does crowding affect hedge fund returns?", answers: ["Crowded positions always outperform due to combined buying pressure from funds", "Crowded trades can lead to correlated drawdowns when multiple funds exit simultaneously", "Crowding has no effect because hedge funds trade independently of each other", "Crowded shorts outperform crowded longs due to fundamental overvaluation"], correct: 1, explanation: "Crowding risk: when many funds hold same positions, exits become correlated. Forced selling (redemptions, risk limits) creates cascading losses." },
+    { category: "Behavioral", difficulty: "medium", question: "Why do you want to work at a hedge fund?", answers: ["Hedge funds offer the best work-life balance in the financial services industry", "Attracted to performance-driven culture with direct connection between analysis and results", "Hedge fund compensation is guaranteed regardless of investment performance outcomes", "Looking for a stepping stone position before transitioning to investment banking"], correct: 1, explanation: "Strong answer: performance-driven culture, intellectual challenge, direct impact of ideas, learning from experienced investors, meritocratic environment." },
+    { category: "Behavioral", difficulty: "hard", question: "Give me your best long idea right now.", answers: ["Recommend a popular large cap stock that everyone knows without specific thesis", "Present specific company with thesis and catalysts and valuation and risks clearly articulated", "Suggest investing in the overall market because stock picking is too difficult", "Name multiple stocks briefly without detailed analysis on any single investment"], correct: 1, explanation: "Good pitch: specific thesis, differentiated view, valuation support, identifiable catalysts, key risks acknowledged, position sizing rationale." },
+    { category: "Behavioral", difficulty: "medium", question: "Whats your best short idea?", answers: ["Recommend shorting a company just because the stock price has risen significantly", "Present specific thesis on why stock is overvalued with catalyst for realization", "Suggest avoiding short selling entirely because it has unlimited loss potential", "Short the most expensive stock by P/E ratio in the market currently"], correct: 1, explanation: "Good short pitch: overvaluation thesis, specific catalyst for decline, borrow availability, position sizing given unlimited loss potential." },
+    { category: "Behavioral", difficulty: "hard", question: "How do you generate investment ideas?", answers: ["Wait for sell-side analysts to publish new research reports with recommendations", "Systematic process combining screening and industry work and variant perception identification", "Follow social media and retail investor forums for emerging investment trends", "Rely exclusively on management meetings and investor conferences for ideas"], correct: 1, explanation: "Idea generation: quantitative screens, industry deep-dives, supply chain mapping, expert networks, variant perception hunting, event monitoring." },
+    { category: "Markets", difficulty: "hard", question: "What market environment is most challenging for long/short equity?", answers: ["High volatility markets because position sizing becomes more difficult to manage", "Low dispersion and high correlation environments where stock selection value diminishes", "Rising interest rate environments because short rebates increase fund costs", "Bear markets because long positions decline faster than short positions appreciate"], correct: 1, explanation: "Low dispersion (stocks move together) reduces stock selection value. High correlation means hedges don't protect - everything moves together. Need dispersion for alpha." }
+];
+        let currentQuestionIndex = 0, score = 0, answers = [], startTime, timerInterval, timeRemaining = 15 * 60;
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('timer').style.display = 'none';
+            startTime = Date.now();
+            startTimer(); loadQuestion();
+        }
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+                if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+            }, 1000);
+        }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+            document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('category').textContent = q.category.toUpperCase();
+            document.getElementById('questionText').textContent = q.question;
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            q.answers.forEach((ans, i) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.textContent = ans;
+                div.onclick = () => selectAnswer(i);
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+        function selectAnswer(idx) {
+            const q = quizData[currentQuestionIndex];
+            const opts = document.querySelectorAll('.answer-option');
+            opts.forEach(o => o.onclick = null);
+            const isCorrect = idx === q.correct;
+            opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (!isCorrect) opts[q.correct].classList.add('correct');
+            if (isCorrect) score += 20;
+            document.getElementById('currentScore').textContent = score;
+            const fb = document.getElementById('feedback');
+            fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+            fb.style.display = 'block';
+            answers.push({ isCorrect });
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+        function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            const correct = answers.filter(a => a.isCorrect).length;
+            const pct = Math.round(correct / quizData.length * 100);
+            document.getElementById('finalScore').textContent = pct + '%';
+            document.getElementById('performanceMessage').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Solid foundation.' : 'Keep practicing.';
+        }
+    </script>
+</body>
+</html>

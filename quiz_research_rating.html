@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Research Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --emerald: #50C878; --blood-red: #8B0000; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>CREDIT RESEARCH QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Credit Research Interviews</h2>
+            <p>25 questions on Credit Analysis, Ratings, Fixed Income from Moodys, S&P, PIMCO, Fidelity.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">12:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/25</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Credit Fundamentals", question: "What is credit spread?", answers: ["Difference between bid and ask prices for corporate bond trading", "Difference between corporate bond yield and comparable Treasury yield", "Spread between short-term and long-term interest rates on yield curve", "Difference between coupon rate and current yield for a bond"], correct: 0, explanation: "Credit spread = Corporate yield - Treasury yield of similar maturity. Compensates for default risk. Wider spread = higher perceived risk." },
+    { category: "Credit Fundamentals", question: "What factors drive credit spreads?", answers: ["Only interest rate movements affect credit spread levels over time", "Default probability and recovery expectations and liquidity and market technicals", "Stock price movements are the primary driver of credit spreads", "Credit spreads are fixed and do not change after bond issuance"], correct: 1, explanation: "Spread drivers: default probability (fundamentals), expected recovery, liquidity, supply/demand technicals, risk appetite, sector trends." },
+    { category: "Credit Fundamentals", question: "What is the difference between investment grade and high yield?", answers: ["Investment grade has higher yields while high yield has lower yields", "Investment grade rated BBB minus or above while high yield rated BB plus or below", "High yield bonds have longer maturities than investment grade bonds", "Investment grade bonds have no default risk while high yield always defaults"], correct: 2, explanation: "Investment grade: BBB-/Baa3 or higher. High yield: BB+/Ba1 or lower. IG has lower default risk and lower yields. HY is speculative grade." },
+    { category: "Credit Analysis", question: "What are the key credit metrics you analyze?", answers: ["Only stock price and market capitalization matter for credit analysis", "Leverage ratios and coverage ratios and liquidity and free cash flow generation", "P/E ratio and price to book value and dividend yield metrics", "Credit metrics are not used since ratings agencies provide all analysis"], correct: 1, explanation: "Key metrics: Debt/EBITDA (leverage), Interest Coverage (EBITDA/Interest), FCF, Liquidity (cash + revolver), Debt maturity profile." },
+    { category: "Credit Analysis", question: "Company has Debt/EBITDA of 5x and Interest Coverage of 2x. Credit assessment?", answers: ["Strong credit profile with low risk of default or distress", "Highly leveraged with tight coverage suggesting elevated credit risk", "Average credit metrics indicating investment grade rating likely", "Cannot assess credit quality from these metrics alone"], correct: 1, explanation: "5x leverage is high (typical IG is 2-3x). 2x coverage is tight (IG typically 4x+). Suggests high yield credit with elevated risk." },
+    { category: "Credit Analysis", question: "How do you analyze a companys liquidity?", answers: ["Only cash on balance sheet matters for liquidity assessment", "Cash plus revolver availability plus FCF versus near-term maturities and obligations", "Liquidity analysis is only relevant for distressed companies", "Stock trading volume indicates company liquidity position"], correct: 1, explanation: "Liquidity: cash on hand, undrawn revolver, FCF generation vs debt maturities, capex needs, working capital. Runway to cover obligations." },
+    { category: "Credit Analysis", question: "What is recovery analysis?", answers: ["Analysis of economic recovery impact on company revenues", "Estimating creditor recovery in default scenario based on asset values and claims", "Measuring how quickly stock price recovers after earnings miss", "Calculating the speed of working capital recovery in operations"], correct: 1, explanation: "Recovery analysis: estimate what creditors get if company defaults. Waterfall analysis of claims. Senior secured typically highest recovery." },
+    { category: "Ratings", question: "How do rating agencies approach credit analysis?", answers: ["Ratings are based solely on quantitative metrics without qualitative factors", "Business risk and financial risk and management and industry outlook combined", "Rating agencies only rate government bonds not corporate credits", "Ratings are randomly assigned without systematic analysis framework"], correct: 1, explanation: "Rating methodology: business risk (industry, competitive position), financial risk (leverage, coverage), management, governance, country risk." },
+    { category: "Ratings", question: "What is a rating outlook and rating watch?", answers: ["Both terms have identical meaning in credit rating terminology", "Outlook is directional view while watch indicates near-term action likely", "Rating outlook only applies to sovereign ratings not corporates", "Watch is for positive changes only while outlook is for negative"], correct: 1, explanation: "Outlook: medium-term direction (stable, positive, negative). Watch: near-term rating action likely (usually within 90 days). Watch is more imminent." },
+    { category: "Ratings", question: "What can trigger a credit rating downgrade?", answers: ["Only bankruptcy filing triggers credit rating downgrades", "Leverage increase or coverage deterioration or cash burn or M&A or industry decline", "Downgrades only occur during economic recessions not other times", "Stock price decline is the primary trigger for rating downgrades"], correct: 1, explanation: "Downgrade triggers: deteriorating metrics, aggressive M&A, dividend/buyback, industry challenges, governance issues, liquidity concerns." },
+    { category: "Fixed Income", question: "What is duration and why does it matter?", answers: ["Time until bond maturity measuring the life of the investment", "Sensitivity of bond price to interest rate changes measuring interest rate risk", "Probability of default over the life of the bond", "Yield to maturity calculation for fixed income securities"], correct: 3, explanation: "Duration: price sensitivity to rate changes. 5-year duration means ~5% price change per 1% rate change. Longer duration = more rate risk." },
+    { category: "Fixed Income", question: "Bond with 7-year duration. Rates rise 50bps. Price change?", answers: ["Price increases by approximately 3.5% due to higher yields", "Price decreases by approximately 3.5% due to inverse rate relationship", "Price increases by 7% equal to the duration value", "Price unchanged since duration only measures time not sensitivity"], correct: 1, explanation: "Price change ≈ -Duration × Rate change = -7 × 0.5% = -3.5%. Negative because bond prices move inversely to rates." },
+    { category: "Fixed Income", question: "What is convexity?", answers: ["Linear relationship between bond prices and interest rates", "Curvature in price-yield relationship benefiting bondholders in rate moves", "Measure of credit spread volatility over time periods", "Relationship between short-term and long-term interest rates"], correct: 1, explanation: "Convexity: measures curvature of price-yield relationship. Positive convexity benefits holder: prices rise more when rates fall than decline when rates rise." },
+    { category: "Fixed Income", question: "What is the difference between yield to maturity and yield to worst?", answers: ["Both yields are calculated identically for all bond types", "YTM assumes hold to maturity while YTW accounts for call provisions", "YTW is always higher than YTM for callable bonds", "Yield difference only applies to government bonds not corporates"], correct: 1, explanation: "YTM: yield assuming hold to maturity. YTW: lowest yield considering call dates. For callable bonds trading above par, YTW < YTM." },
+    { category: "Covenants", question: "What are financial covenants?", answers: ["Legal agreements governing bond trading on secondary markets", "Contractual restrictions requiring issuer to maintain certain credit metrics", "Covenants are optional and most bonds do not include them", "Rating agency requirements rather than contractual terms"], correct: 0, explanation: "Financial covenants: contractual requirements (leverage ratios, coverage, etc.). Breach can trigger default or acceleration. Protect creditors." },
+    { category: "Covenants", question: "What is an incurrence vs maintenance covenant?", answers: ["Both covenant types function identically in practice", "Maintenance requires ongoing compliance while incurrence tested only upon specific actions", "Incurrence covenants are stronger protections than maintenance", "Covenant type distinction only matters for investment grade bonds"], correct: 1, explanation: "Maintenance: must comply at all times (tested quarterly). Incurrence: tested only when taking action (debt incurrence, dividend). HY typically incurrence-based." },
+    { category: "Covenants", question: "What is a restricted payments covenant?", answers: ["Restriction on debt repayment requiring lender approval", "Limits dividends and share repurchases and investments protecting creditor cash flows", "Covenant restricting payment of interest on outstanding debt", "Requirement that all payments flow through restricted accounts"], correct: 1, explanation: "Restricted payments: limits cash leakage to equity (dividends, buybacks, investments). Protects creditors by keeping cash in credit box." },
+    { category: "Distressed", question: "What is the difference between Chapter 11 and Chapter 7?", answers: ["Chapter 11 is for smaller companies while Chapter 7 for larger ones", "Chapter 11 is reorganization while Chapter 7 is liquidation of assets", "Both chapters result in identical outcomes for creditors and equity", "Chapter 7 allows business continuation while Chapter 11 requires sale"], correct: 2, explanation: "Chapter 11: reorganization, business continues, debt restructured. Chapter 7: liquidation, assets sold, proceeds distributed to creditors. Different outcomes." },
+    { category: "Distressed", question: "What is a credit bid?", answers: ["Bidding on credit default swaps in derivatives markets", "Secured creditor using debt claims as currency in asset sale", "Initial credit rating assigned to a new bond issuance", "Bid-ask spread for credit instruments in secondary market"], correct: 1, explanation: "Credit bid: secured creditor bids debt claims (not cash) for collateral in bankruptcy sale. Can use up to secured claim value." },
+    { category: "Distressed", question: "What is DIP financing?", answers: ["Investment grade financing with favorable interest rates", "Debtor in possession financing providing liquidity during bankruptcy", "Private placement financing for distressed debt investors", "Direct investment program for pension fund creditors"], correct: 1, explanation: "DIP financing: new financing during Chapter 11. Super-priority status (ahead of prepetition debt). Enables business continuation during restructuring." },
+    { category: "Relative Value", question: "How do you compare value across credits?", answers: ["Only compare bonds with identical coupon rates and maturities", "Spread per turn of leverage and recovery analysis and relative spread to peers", "Compare only stock prices since bond prices adjust automatically", "Relative value analysis not applicable to credit markets"], correct: 1, explanation: "Relative value: spread per unit of leverage, spread vs rating peers, spread vs historical, recovery-adjusted spread, liquidity comparison." },
+    { category: "Relative Value", question: "Bond A: 300bps spread, 4x leverage. Bond B: 400bps, 6x leverage. Which is cheaper?", answers: ["Bond A is cheaper because it has a lower credit spread", "Bond A at 75bps per turn of leverage offers better value than Bond B at 67bps", "Bond B is cheaper because higher spread means higher return", "Cannot compare without knowing the exact maturity dates"], correct: 1, explanation: "Spread per turn: A = 300/4 = 75bps. B = 400/6 = 67bps. A offers more spread per unit of leverage risk. A is cheaper on this metric." },
+    { category: "Markets", question: "What drives the high yield market currently?", answers: ["High yield market moves independently of all other asset classes", "Default expectations and rate environment and fund flows and new issuance technical", "Only individual company fundamentals affect high yield bonds", "Central bank policy has no impact on high yield credit spreads"], correct: 1, explanation: "HY drivers: default cycle outlook, interest rates (rates up = prices down), fund flows, primary market supply, risk appetite, fallen angel/rising star activity." },
+    { category: "Behavioral", question: "Why credit research?", answers: ["Credit research offers higher compensation than equity research", "Analytical depth of credit analysis and capital structure complexity and impact on portfolios appeal to me", "Credit research is easier than equity research to break into", "Looking for a role with minimal financial modeling requirements"], correct: 1, explanation: "Strong answer: intellectually rigorous, structural analysis, defensive mindset, impact on portfolio performance, expertise development." },
+    { category: "Behavioral", question: "Give me a credit you find attractive or unattractive.", answers: ["Name a random company without specific credit analysis or thesis", "Present specific issuer with credit thesis including metrics and catalysts and risks", "Recommend investment grade index fund without single name analysis", "Discuss equity thesis without any credit-specific considerations"], correct: 1, explanation: "Good credit pitch: specific issuer, key credit metrics, spread vs peers, rating trajectory, covenant analysis, catalyst, risks." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], timerInterval, timeRemaining = 12 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>

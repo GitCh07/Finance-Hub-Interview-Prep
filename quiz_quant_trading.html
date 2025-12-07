@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant Trading Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --emerald: #50C878; --blood-red: #8B0000; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>QUANT TRADING QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Quant Trading Interviews</h2>
+            <p>30 questions on Statistics, Probability, Programming, Strategy from Jane Street, Citadel, Two Sigma.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">15:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/30</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Probability", question: "You flip a fair coin until you get heads. Expected number of flips?", answers: ["1 flip because each flip has 50% probability of heads", "2 flips following the geometric distribution with p equals 0.5", "1.5 flips as the average of 1 and 2 possible outcomes", "Infinite flips because tails could theoretically continue forever"], correct: 0, explanation: "Geometric distribution with p=0.5. Expected value = 1/p = 1/0.5 = 2 flips on average." },
+    { category: "Probability", question: "Two dice rolled. Probability sum is 7?", answers: ["1/12 because there are 12 possible sum values from 2 to 12", "1/6 because six combinations give sum of 7 out of 36 total outcomes", "7/36 because probability equals the target sum over total outcomes", "1/7 because 7 is one of seven possible even or odd sums"], correct: 2, explanation: "Total outcomes = 36. Combinations for 7: (1,6)(2,5)(3,4)(4,3)(5,2)(6,1) = 6. Probability = 6/36 = 1/6." },
+    { category: "Probability", question: "What is Bayes Theorem used for?", answers: ["Calculating the probability of independent events occurring together", "Updating probability estimates based on new evidence or information", "Finding the expected value of a random variable distribution", "Determining the variance of a sample from a population"], correct: 1, explanation: "Bayes Theorem: P(A|B) = P(B|A)P(A)/P(B). Updates prior probability with new evidence to get posterior probability." },
+    { category: "Probability", question: "You have 3 cards: red/red, red/black, black/black. Draw one, see red. Probability other side is red?", answers: ["1/2 because two cards have at least one red side", "2/3 because two of three visible red sides have red on other side", "1/3 because only one card has red on both sides", "1/4 because there are four total red sides across all cards"], correct: 3, explanation: "Seeing red: equally likely from any of 3 red sides. Two red sides have red on back (RR card), one has black (RB). P = 2/3." },
+    { category: "Statistics", question: "What is the difference between Type I and Type II errors?", answers: ["Type I is systematic bias while Type II is random measurement error", "Type I rejects true null hypothesis while Type II fails to reject false null", "Type I occurs in large samples while Type II occurs in small samples", "Both errors refer to the same concept with different naming conventions"], correct: 1, explanation: "Type I (false positive): reject true H0. Type II (false negative): fail to reject false H0. Trade-off between errors." },
+    { category: "Statistics", question: "What is the Central Limit Theorem?", answers: ["Large sample means are always exactly normally distributed", "Sample means approach normal distribution regardless of population distribution as n increases", "Population parameters can be estimated exactly from sample statistics", "All statistical tests require normally distributed data to be valid"], correct: 0, explanation: "CLT: distribution of sample means approaches normal as sample size increases, regardless of underlying distribution. Enables inference." },
+    { category: "Statistics", question: "What does R-squared measure in regression?", answers: ["The correlation coefficient between independent and dependent variables", "Proportion of variance in dependent variable explained by independent variables", "Statistical significance of the regression coefficients estimated", "The slope of the regression line relating X to Y"], correct: 2, explanation: "R-squared: proportion of variance explained by the model. R² = 1 - (SS_residual/SS_total). Higher = better fit, but can overfit." },
+    { category: "Statistics", question: "What is multicollinearity and why is it problematic?", answers: ["Correlation between dependent variable and residuals biasing estimates", "High correlation between independent variables inflating standard errors", "Non-linear relationship between predictors and response variable", "Heteroskedasticity in residuals violating regression assumptions"], correct: 1, explanation: "Multicollinearity: high correlation between predictors. Inflates variance of coefficient estimates, makes interpretation difficult." },
+    { category: "Programming", question: "What is the time complexity of binary search?", answers: ["O(n) because it must check every element in worst case", "O(log n) because search space halves with each comparison", "O(n log n) combining linear and logarithmic components", "O(1) because it uses direct indexing to find elements"], correct: 0, explanation: "Binary search: halve search space each iteration. log₂(n) comparisons maximum. Requires sorted array." },
+    { category: "Programming", question: "Difference between stack and queue data structures?", answers: ["Stack uses FIFO ordering while queue uses LIFO ordering", "Stack uses LIFO while queue uses FIFO ordering for element access", "Both structures use the same ordering but different implementations", "Stack is for integers only while queue handles all data types"], correct: 1, explanation: "Stack: LIFO (Last In First Out) - push/pop from top. Queue: FIFO (First In First Out) - enqueue back, dequeue front." },
+    { category: "Programming", question: "What is a hash table and its average time complexity?", answers: ["Tree structure with O(log n) for all operations balanced", "Key-value store with O(1) average for insert and lookup and delete", "Linked list variant with O(n) for search operations", "Array with O(n) insertion due to element shifting"], correct: 1, explanation: "Hash table: maps keys to values via hash function. O(1) average case for operations. O(n) worst case with collisions." },
+    { category: "Programming", question: "What is recursion and when would you use it?", answers: ["Looping construct that iterates through array elements sequentially", "Function calling itself useful for problems with self-similar subproblems", "Memory allocation technique for dynamic data structures", "Sorting algorithm that divides array into smaller partitions"], correct: 1, explanation: "Recursion: function calls itself with smaller input. Natural for trees, divide-and-conquer, problems with recursive structure." },
+    { category: "Quant Strategy", question: "What is statistical arbitrage?", answers: ["Risk-free arbitrage opportunity exploiting price discrepancies across markets", "Trading strategy using statistical models to exploit temporary mispricings", "Fundamental analysis combined with technical indicators for entry timing", "Buy and hold strategy based on long-term value investing principles"], correct: 3, explanation: "Stat arb: use statistical models to identify mispricings. Mean reversion, pairs trading, factor models. Not risk-free, requires many positions." },
+    { category: "Quant Strategy", question: "What is mean reversion?", answers: ["Stock prices always increase over long time horizons", "Prices tend to return to historical average or equilibrium levels over time", "Returns are normally distributed around zero mean at all times", "Market trends continue indefinitely until external shock occurs"], correct: 2, explanation: "Mean reversion: prices deviate from fair value but tend to return. Basis for pairs trading, contrarian strategies. Opposite of momentum." },
+    { category: "Quant Strategy", question: "What is momentum trading?", answers: ["Buying stocks that have recently underperformed expecting reversal", "Trading based on continuation of recent price trends expecting persistence", "Holding equal weight portfolio regardless of recent performance", "Selling winners and buying losers to rebalance portfolio regularly"], correct: 1, explanation: "Momentum: assets that performed well continue to outperform short-term. Buy recent winners, sell losers. Opposite of mean reversion." },
+    { category: "Quant Strategy", question: "What is pairs trading?", answers: ["Trading two unrelated assets to maximize diversification benefits", "Long one asset and short correlated asset to profit from spread convergence", "Buying call and put options simultaneously on same underlying", "Trading currency pairs in forex markets using technical analysis"], correct: 1, explanation: "Pairs trading: identify correlated assets, go long underperformer and short outperformer. Profit when spread reverts. Market neutral." },
+    { category: "Risk", question: "What is the Sharpe ratio?", answers: ["Total return divided by investment period measuring absolute performance", "Excess return over risk-free rate divided by volatility measuring risk-adjusted return", "Maximum drawdown divided by average return measuring downside risk", "Beta multiplied by market return measuring systematic risk exposure"], correct: 0, explanation: "Sharpe = (Return - Rf) / Std Dev. Measures return per unit of total risk. Higher is better. Standard risk-adjusted metric." },
+    { category: "Risk", question: "What is drawdown?", answers: ["Daily return volatility measured as standard deviation of returns", "Peak to trough decline in portfolio value before new high achieved", "Amount of leverage used in the trading strategy positions", "Correlation between strategy returns and market benchmark"], correct: 3, explanation: "Drawdown: decline from peak to trough. Max drawdown measures worst historical loss. Important for risk management and sizing." },
+    { category: "Risk", question: "What is Value at Risk limitation?", answers: ["VaR is always accurate and has no significant limitations", "VaR does not indicate magnitude of losses beyond the threshold", "VaR only works for normally distributed return distributions", "VaR requires too much historical data to calculate accurately"], correct: 1, explanation: "VaR limitation: doesnt tell how bad the tail can be. 95% VaR of $1M says 5% of time loss exceeds $1M, but not by how much." },
+    { category: "Risk", question: "Portfolio has 2.0 Sharpe. Add uncorrelated strategy with 1.5 Sharpe. Combined Sharpe?", answers: ["1.75 calculated as the simple average of both Sharpe ratios", "2.5 calculated as the square root of sum of squared Sharpes", "3.5 calculated by adding the two Sharpe ratios directly", "Cannot determine without knowing the return and volatility separately"], correct: 1, explanation: "Uncorrelated Sharpes combine: sqrt(2² + 1.5²) = sqrt(4 + 2.25) = sqrt(6.25) = 2.5. Diversification improves risk-adjusted returns." },
+    { category: "Market Microstructure", question: "What is the bid-ask spread?", answers: ["Difference between opening and closing prices for the trading day", "Difference between highest bid and lowest ask representing trading cost", "Spread between stock price and its fundamental intrinsic value", "Difference between market order price and limit order price"], correct: 1, explanation: "Bid-ask spread: difference between best bid and best ask. Transaction cost for crossing. Tighter = more liquid." },
+    { category: "Market Microstructure", question: "What is market impact?", answers: ["Effect of news announcements on stock price volatility levels", "Price movement caused by executing large orders moving the market", "Impact of market sentiment on individual stock returns", "Regulatory impact of trading rules on market efficiency"], correct: 1, explanation: "Market impact: price moves against you as you trade. Large orders move prices. Key cost for institutional traders. Minimized via algorithms." },
+    { category: "Market Microstructure", question: "What causes the bid-ask spread to widen?", answers: ["Higher trading volume always leads to wider spreads", "Lower liquidity and higher volatility and greater information asymmetry", "Tighter regulation requiring larger spreads for investor protection", "Time of day has no effect on bid-ask spread width"], correct: 1, explanation: "Spread widens with: lower liquidity (harder to exit), higher volatility (more risk), adverse selection (informed traders)." },
+    { category: "Market Microstructure", question: "What is a limit order vs market order?", answers: ["Limit orders execute immediately while market orders wait in queue", "Limit specifies maximum or minimum price while market executes at best available", "Market orders are only for retail while limit orders for institutions", "Both order types achieve the same execution price on average"], correct: 1, explanation: "Limit: specify price, may not execute. Market: execute immediately at best available price. Limit provides price certainty, market provides execution certainty." },
+    { category: "Math", question: "What is the expected value of maximum of two dice rolls?", answers: ["3.5 which is the expected value of a single die roll", "Approximately 4.47 calculated using probability distribution of maximum", "6 because the maximum is always 6 when rolling two dice", "7 which is the most common sum when rolling two dice"], correct: 1, explanation: "E[max] = Σk·P(max=k). P(max≤k) = (k/6)². Work out distribution. E[max of 2 dice] ≈ 4.47." },
+    { category: "Math", question: "How many ways to arrange MISSISSIPPI?", answers: ["11 factorial because there are 11 letters total in the word", "34,650 calculated as 11 factorial divided by repeated letter factorials", "11 factorial divided by 4 for the four S letters only", "Cannot calculate without additional information about constraints"], correct: 1, explanation: "11 letters: M(1), I(4), S(4), P(2). Arrangements = 11!/(1!·4!·4!·2!) = 34,650." },
+    { category: "Behavioral", question: "Why quant trading?", answers: ["Quant trading offers guaranteed profits through mathematical models", "Combining quantitative skills with market intuition and fast-paced problem solving appeals to me", "Quant roles have less competition than other finance positions", "Looking to avoid mathematical work by using automated systems"], correct: 1, explanation: "Strong answer: passion for math/stats, intellectual challenge, systematic approach to markets, continuous learning environment." },
+    { category: "Behavioral", question: "Walk me through a trading strategy you would implement.", answers: ["Describe a strategy without any backtest results or risk management", "Present strategy with hypothesis and data and backtest and risk controls", "Recommend buying index funds since active trading doesnt work", "Copy a famous hedge funds strategy without understanding mechanics"], correct: 1, explanation: "Good strategy presentation: clear hypothesis, data requirements, backtest methodology, risk management, capacity constraints, implementation." },
+    { category: "Behavioral", question: "How would you test if a strategy is overfit?", answers: ["Overfitting is not a concern for quantitative trading strategies", "Out of sample testing and cross validation and parameter sensitivity analysis", "Higher backtest returns indicate strategy is not overfit", "More parameters always improve strategy performance and robustness"], correct: 1, explanation: "Overfit detection: out-of-sample testing, walk-forward analysis, parameter stability, cross-validation, economic rationale for signals." },
+    { category: "Brain Teaser", question: "I roll a die. You can take the number shown or roll again. Strategy?", answers: ["Always take first roll since expected value is same either way", "Roll again if result is 3 or less since expected value of reroll exceeds current", "Always roll again since you have nothing to lose by trying", "Take any even number and reroll odd numbers only"], correct: 1, explanation: "Reroll if ≤3. If you reroll, E[value] = 3.5. So take if >3.5 (i.e., 4,5,6). Expected value of optimal strategy = 4.25." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], timerInterval, timeRemaining = 15 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>

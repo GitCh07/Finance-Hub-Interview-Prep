@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Equity Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --emerald: #50C878; --blood-red: #8B0000; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>PRIVATE EQUITY QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Private Equity Interviews</h2>
+            <p>28 questions on LBO Mechanics, Deal Structuring, Value Creation from KKR, Blackstone, Apollo.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">14:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/28</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "LBO Fundamentals", question: "What are the primary sources of value creation in an LBO?", answers: ["Primarily financial engineering through leverage with minimal operational focus", "EBITDA growth and multiple expansion and debt paydown creating equity value", "Stock price appreciation in public markets following the acquisition", "Tax benefits from interest deduction representing the only value source"], correct: 1, explanation: "LBO value creation: EBITDA growth (revenue/margin), multiple expansion (buy low, sell high), debt paydown (equity accretion)." },
+    { category: "LBO Fundamentals", question: "Why does leverage enhance equity returns in an LBO?", answers: ["Leverage reduces risk by spreading ownership across more providers", "Leverage magnifies returns since fixed debt costs create operating leverage", "Leverage has no impact and is used only for tax benefits", "Higher leverage always produces higher returns regardless of performance"], correct: 1, explanation: "Leverage amplifies equity returns: same EBITDA growth creates larger percentage gain on smaller equity base. But also amplifies losses." },
+    { category: "LBO Fundamentals", question: "What makes a good LBO candidate?", answers: ["High growth companies requiring significant capital investment for expansion", "Stable cash flows and strong market position and low capex and margin improvement potential", "Companies with highly volatile earnings and significant customer concentration", "Early-stage technology companies with unproven business models"], correct: 1, explanation: "Good LBO targets: stable, predictable cash flows to service debt, strong market position, low capex needs, operational improvement opportunities." },
+    { category: "LBO Mechanics", question: "Walk me through a basic LBO model.", answers: ["Project revenue then calculate enterprise value then determine purchase price", "Set purchase price then determine debt capacity then project cash flows for debt paydown and returns", "Calculate IRR first then work backwards to determine purchase price", "Model only projects income statement without balance sheet"], correct: 3, explanation: "LBO model: set purchase price, determine debt capacity, equity contribution, project financials, calculate debt paydown, determine exit value, compute IRR/MoM." },
+    { category: "LBO Mechanics", question: "PE firm pays 8x EBITDA with 60% debt. EBITDA doubles, exit at 10x, debt repaid. Equity return?", answers: ["2x return calculated as EBITDA growth applied to equity", "6.25x return due to leverage effect plus multiple expansion", "4x return representing the multiple expansion only", "10x return equal to the exit EBITDA multiple"], correct: 1, explanation: "Entry: 8x × 40% equity = 3.2x. Exit: 2x EBITDA × 10x = 20x original EBITDA, all equity. Return = 20/3.2 = 6.25x." },
+    { category: "LBO Mechanics", question: "What is the typical debt structure in an LBO?", answers: ["Single tranche of bank debt with uniform terms", "Senior secured term loans plus subordinated debt plus mezzanine in layered structure", "All equity financing with debt added after acquisition closes", "Only high-yield bonds without any bank debt component"], correct: 1, explanation: "Typical LBO debt: senior secured (revolver, Term Loan A/B), senior unsecured, subordinated (mezzanine, high-yield). Seniority determines pricing." },
+    { category: "LBO Mechanics", question: "What credit metrics do lenders focus on?", answers: ["Only revenue growth matters for determining debt capacity", "Debt to EBITDA and interest coverage and fixed charge coverage ratios", "Price to earnings ratio and price to book value multiples", "Return on equity and return on assets ratios exclusively"], correct: 1, explanation: "Key credit metrics: Debt/EBITDA (leverage), Interest Coverage (EBITDA/Interest), Fixed Charge Coverage. Covenants set around these." },
+    { category: "LBO Mechanics", question: "What is a dividend recapitalization?", answers: ["Refinancing existing debt at lower interest rate to reduce costs", "Adding debt to pay dividend to equity holders extracting value from company", "Issuing new equity to existing shareholders to strengthen balance sheet", "Restructuring management compensation to align with shareholders"], correct: 1, explanation: "Dividend recap: company borrows additional debt to pay dividend to PE owners. Accelerates cash returns but increases leverage risk." },
+    { category: "Deal Sourcing", question: "How do PE firms source deals?", answers: ["Only through investment banking auction processes", "Banker relationships and proprietary sourcing and management relationships", "Exclusively through cold calling potential target management teams", "PE firms wait for companies to approach them"], correct: 0, explanation: "Deal sourcing: banker relationships (auctions), proprietary (direct outreach), management teams, industry experts, portfolio company referrals." },
+    { category: "Deal Sourcing", question: "What is proprietary deal sourcing and why is it valuable?", answers: ["Buying companies through standard auction processes", "Sourcing deals without banker process resulting in potentially lower prices", "Proprietary sourcing increases purchase prices due to relationships", "Only useful for small deals since large transactions require bankers"], correct: 1, explanation: "Proprietary: direct relationship-based deal sourcing. Value: potentially lower prices (no competitive auction), better information, more diligence time." },
+    { category: "Due Diligence", question: "What are key areas of focus in LBO due diligence?", answers: ["Only financial statement analysis without operational review", "Quality of earnings and market position and management and operational improvement opportunities", "Stock price history and analyst ratings and short interest levels", "Diligence is minimal since leverage creates value regardless"], correct: 2, explanation: "LBO diligence: QofE (earnings quality), commercial (market, competition), operational (cost opportunities), management, legal, IT, ESG." },
+    { category: "Due Diligence", question: "What is a Quality of Earnings report?", answers: ["Audit of historical financial statements for GAAP compliance only", "Third-party analysis of earnings sustainability and adjustments to normalize EBITDA", "Management presentation of future earnings growth projections", "Credit rating agency assessment of debt repayment capacity"], correct: 1, explanation: "QofE: accountant analysis of historical earnings. Identifies non-recurring items, accounting adjustments. Validates true run-rate EBITDA." },
+    { category: "Value Creation", question: "What operational improvements do PE firms typically pursue?", answers: ["No operational involvement since PE firms are purely financial investors", "Cost rationalization and revenue growth initiatives and working capital optimization", "Only headcount reduction without any strategic initiatives", "Immediate dividend extraction without any operational changes"], correct: 0, explanation: "Operational value creation: cost optimization, revenue growth (pricing, expansion), working capital efficiency, add-on acquisitions." },
+    { category: "Value Creation", question: "What is a platform vs add-on acquisition strategy?", answers: ["Platform and add-on terms are interchangeable without distinction", "Platform is initial acquisition while add-ons are smaller bolt-on acquisitions for growth", "Add-ons are larger than platform acquisitions in typical PE strategy", "Strategy only used by growth equity firms not buyout funds"], correct: 1, explanation: "Platform: initial acquisition, foundation for growth. Add-ons: smaller acquisitions to expand platform. Buy-and-build strategy." },
+    { category: "Value Creation", question: "How does multiple expansion create value?", answers: ["Multiple expansion has no impact on equity returns", "Selling at higher multiple than purchase increases exit value and returns", "Multiple expansion only matters if EBITDA declines during hold", "Buyers should plan for multiple contraction to be conservative"], correct: 1, explanation: "Multiple expansion: buy at 8x, sell at 10x. Same EBITDA worth 25% more. Driven by: larger scale, improved growth, better positioning." },
+    { category: "Exit Strategies", question: "What are the primary exit routes for PE investments?", answers: ["PE investments do not have exit strategies since holding period is indefinite", "Strategic sale and IPO and secondary sale to another PE firm", "Only IPOs are used since strategic sales require regulatory approval", "PE firms hold investments permanently generating returns through dividends"], correct: 1, explanation: "Exit routes: strategic sale (corporate buyer), IPO (public markets), sponsor-to-sponsor (secondary), dividend recap." },
+    { category: "Exit Strategies", question: "When might IPO be preferred exit vs strategic sale?", answers: ["IPO is always preferred because it achieves highest valuation", "Strong public markets and company has standalone story and partial exit desired", "Strategic sale is always preferred due to control premium", "Exit route selection is random without systematic framework"], correct: 1, explanation: "IPO preferred when: favorable markets, company has standalone equity story, want partial exit (retain stake)." },
+    { category: "Fund Structure", question: "What is the typical PE fund structure?", answers: ["Public company structure with daily NAV and liquid shares", "Limited partnership with GP managing capital and LPs providing capital", "Mutual fund structure with daily redemptions available", "Corporate structure with board of directors overseeing investments"], correct: 2, explanation: "PE fund: LP structure. GP (fund manager) makes investments, earns management fee + carry. LPs provide capital, receive distributions." },
+    { category: "Fund Structure", question: "What does 2 and 20 mean in PE?", answers: ["2% of profits and 20% of assets under management annually", "2% management fee on committed capital and 20% carried interest on profits", "2 year lockup period and 20% redemption limit per quarter", "20% hurdle rate and 2% catch-up provision for GP"], correct: 1, explanation: "2 and 20: 2% annual management fee on committed capital, 20% carry on profits above hurdle rate (typically 8%)." },
+    { category: "Fund Structure", question: "What is a preferred return (hurdle rate)?", answers: ["Minimum return GP must achieve before fund can make investments", "Minimum return LPs receive before GP earns carried interest typically 8%", "Maximum return that LP can receive from fund investments", "Target return communicated to LPs during fundraising process"], correct: 3, explanation: "Preferred return/hurdle: LPs receive this return (typically 8%) before GP earns carry. Aligns GP interests with LP returns." },
+    { category: "Returns", question: "What is the difference between IRR and MoM?", answers: ["Both metrics measure the same thing using different methods", "IRR is time-weighted return while MoM is total cash multiple ignoring timing", "MoM is more important because it measures actual cash returned", "IRR is only relevant for short holding periods"], correct: 1, explanation: "IRR: annualized return accounting for timing. MoM: total cash returned / invested. IRR favors quick returns; MoM shows absolute return." },
+    { category: "Returns", question: "Investment of $100M returns $300M in 5 years. IRR?", answers: ["Approximately 20% annual return over the holding period", "Approximately 25% annual return calculated using compound growth", "Approximately 40% annual return equal to 200% gain over five years", "Cannot calculate without knowing individual cash flow timing"], correct: 1, explanation: "3x MoM over 5 years. IRR: (1+r)^5 = 3, r = 3^(1/5) - 1 = 24.6%. Approximately 25%." },
+    { category: "Technical", question: "How does an increase in working capital affect LBO returns?", answers: ["Working capital increase improves returns by showing business growth", "Working capital increase reduces cash available for debt paydown lowering returns", "Working capital has no impact on LBO returns", "Only accounts receivable affects returns"], correct: 1, explanation: "Working capital increase is a use of cash. Less cash for debt paydown means higher debt at exit, lower equity value, lower returns." },
+    { category: "Technical", question: "What is a management equity rollover?", answers: ["Replacement of existing management team with PE firm executives", "Existing management reinvests proceeds into new equity alongside PE firm", "Bonus pool created for management upon achievement of targets", "Stock option grants to management as part of incentive compensation"], correct: 1, explanation: "Rollover: management invests alongside PE (often required). Aligns interests, reduces equity check, management has skin in the game." },
+    { category: "Behavioral", question: "Why private equity?", answers: ["Private equity offers better work-life balance than investment banking", "Ownership mentality and operational involvement and seeing investments through appeal to me", "Private equity compensation is highest in finance without exception", "Looking for stepping stone role before moving to hedge funds"], correct: 1, explanation: "Strong answer: ownership mentality, operational improvement, longer-term perspective, investment selection plus value creation." },
+    { category: "Behavioral", question: "Walk me through an LBO you would do.", answers: ["Pick a popular company without any specific investment thesis", "Identify target with thesis on value creation and walk through deal mechanics and returns", "Describe a theoretical company without specific numbers", "Focus only on financial engineering without operational improvement"], correct: 1, explanation: "Good LBO pitch: specific target, clear investment thesis, realistic assumptions, value creation plan, deal mechanics, return expectations." },
+    { category: "Behavioral", question: "What makes PE different from other investing?", answers: ["PE is identical to public market investing just with different securities", "Control position enabling operational change plus longer holding period plus illiquid", "PE has lower returns than public markets due to fee structure", "Only difference is use of leverage which any investor can replicate"], correct: 1, explanation: "PE distinctions: control (drive change), operational involvement, longer horizon, illiquid, concentrated positions, leverage." },
+    { category: "Markets", question: "How do interest rates affect PE deal activity?", answers: ["Interest rates have no impact on private equity transaction volumes", "Higher rates increase financing costs potentially reducing leverage and returns and activity", "Higher rates always increase PE activity due to distressed opportunities", "PE firms do not use debt so interest rates are irrelevant"], correct: 1, explanation: "Higher rates: more expensive debt, lower leverage, compressed returns, potentially lower valuations. Activity may slow." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], timerInterval, timeRemaining = 14 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>

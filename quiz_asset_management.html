@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Management Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-family: 'Space Mono'; font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-bar { width: 100%; height: 6px; background: rgba(212,175,55,0.2); border-radius: 10px; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .score-item { padding: 12px 25px; background: rgba(10,61,44,0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; font-weight: 700; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); border-color: var(--gold); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); border: 1px solid var(--emerald); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); border: 1px solid var(--blood-red); }
+        .results-screen { text-align: center; }
+        .final-score { font-size: 72px; font-weight: 700; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; font-size: 20px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>ASSET MANAGEMENT QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">Master Asset Management Interviews</h2>
+            <p>28 questions on Portfolio Theory, Risk, Performance, and Markets from BlackRock, Vanguard, PIMCO.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">14:00</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-value" id="currentQuestion">1/28</div></div>
+                <div class="score-item"><div class="score-value" id="currentScore">0</div></div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next →</button>
+            </div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen">
+            <h2 style="color: var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <div id="performanceMessage"></div>
+            <button class="btn" onclick="location.reload()">Retake Quiz</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Portfolio Theory", difficulty: "medium", question: "What does the efficient frontier represent?", answers: ["The set of portfolios with highest expected returns at each volatility level", "The minimum variance portfolio that all investors should hold regardless of risk preferences", "A line connecting the risk-free rate to the market portfolio tangency point", "The optimal allocation between domestic and international equity investments"], correct: 2, explanation: "The efficient frontier shows portfolios offering maximum expected return for each level of risk." },
+    { category: "Portfolio Theory", difficulty: "hard", question: "What is the Capital Market Line (CML)?", answers: ["The efficient frontier drawn using only risky assets available in the market", "A line from the risk-free rate tangent to the efficient frontier of risky assets", "The relationship between systematic risk and expected return for individual securities", "The optimal path for rebalancing portfolios as investor wealth changes over time"], correct: 1, explanation: "The CML connects the risk-free rate to the tangency portfolio, representing the highest achievable Sharpe ratio." },
+    { category: "Portfolio Theory", difficulty: "medium", question: "How does diversification reduce portfolio risk?", answers: ["By investing in assets with perfectly positive correlations to maximize total returns", "By combining assets whose returns are not perfectly correlated to reduce volatility", "By concentrating holdings in the highest-conviction positions identified by research", "By matching the duration of assets and liabilities to eliminate interest rate exposure"], correct: 1, explanation: "Diversification works because asset returns are not perfectly correlated - when one declines, others may hold steady." },
+    { category: "Portfolio Theory", difficulty: "hard", question: "Portfolio A: 12% return, 18% std dev. Portfolio B: 10% return, 12% std dev. Risk-free 3%. Higher Sharpe?", answers: ["Portfolio A with Sharpe ratio of 0.50 outperforms Portfolio B which has 0.58", "Portfolio B with Sharpe ratio of 0.58 outperforms Portfolio A which has 0.50", "Both portfolios have identical Sharpe ratios when calculated correctly", "Cannot compare Sharpe ratios across portfolios with different volatility levels"], correct: 0, explanation: "Sharpe A = (12-3)/18 = 0.50. Sharpe B = (10-3)/12 = 0.58. B has higher risk-adjusted returns." },
+    { category: "Risk Management", difficulty: "medium", question: "What is the difference between systematic and unsystematic risk?", answers: ["Systematic affects individual securities while unsystematic affects the entire market", "Systematic can be diversified away while unsystematic risk cannot be eliminated", "Systematic affects the entire market while unsystematic is company-specific", "Systematic is measured by standard deviation while unsystematic uses beta"], correct: 2, explanation: "Systematic risk affects all securities and cannot be diversified away. Unsystematic risk is company-specific and can be eliminated." },
+    { category: "Risk Management", difficulty: "hard", question: "What does a 95% daily VaR of $1M mean?", answers: ["The portfolio will lose exactly $1M on 5% of trading days during the period", "There is 95% probability that daily losses will not exceed $1M under normal conditions", "The maximum possible loss on any given day is $1M with 95% confidence", "Expected losses on the worst 5% of days will average approximately $1M"], correct: 1, explanation: "95% VaR means 95% of days, losses should not exceed $1M. VaR does not indicate how much worse the 5% could be." },
+    { category: "Risk Management", difficulty: "medium", question: "What is tracking error?", answers: ["The standard deviation of the difference between portfolio and benchmark returns", "The cumulative underperformance of a portfolio relative to its stated benchmark", "The maximum drawdown experienced by a portfolio during market corrections", "The beta-adjusted difference between portfolio and benchmark performance"], correct: 0, explanation: "Tracking error measures volatility of active returns. Low tracking error means the portfolio closely follows its benchmark." },
+    { category: "Risk Management", difficulty: "hard", question: "Why might CVaR (Expected Shortfall) be preferred over VaR?", answers: ["CVaR is easier to calculate and requires fewer assumptions about distributions", "CVaR measures the expected loss in the tail beyond the VaR threshold", "CVaR provides a single number that captures all dimensions of portfolio risk", "CVaR is the regulatory standard required by Basel III for financial institutions"], correct: 1, explanation: "CVaR averages losses beyond the VaR threshold, answering how bad it could get. It is also a coherent risk measure." },
+    { category: "Performance", difficulty: "medium", question: "What is the Information Ratio?", answers: ["The ratio of portfolio alpha to the systematic risk taken to achieve that alpha", "The ratio of active return to tracking error measuring skill per unit of active risk", "The ratio of total return to maximum drawdown experienced during the period", "The ratio of gross returns to total fees and expenses charged to investors"], correct: 3, explanation: "Information Ratio = Active Return / Tracking Error. Higher IR indicates more skillful active management." },
+    { category: "Performance", difficulty: "hard", question: "When should you use Time-Weighted Return (TWR) vs Money-Weighted Return (MWR)?", answers: ["TWR for evaluating manager skill while MWR measures actual investor experience", "TWR for short-term performance while MWR for long-term performance measurement", "TWR for portfolios with cash flows while MWR for buy-and-hold portfolios", "TWR for absolute return strategies while MWR for benchmark-relative strategies"], correct: 0, explanation: "TWR eliminates cash flow impact to measure pure investment performance. MWR reflects actual investor experience including timing." },
+    { category: "Performance", difficulty: "medium", question: "What is performance attribution analysis?", answers: ["Ranking managers based on their historical returns relative to peer group", "Decomposing portfolio returns into sources like allocation selection and interaction", "Adjusting raw returns for risk factors to calculate true alpha generation", "Comparing portfolio characteristics to benchmark to identify potential risks"], correct: 0, explanation: "Attribution decomposes returns into allocation effect, selection effect, and interaction to identify performance sources." },
+    { category: "Performance", difficulty: "hard", question: "Fund returned 15%, benchmark 12%, beta 1.2, risk-free 2%. Jensens Alpha?", answers: ["3.0% because alpha equals portfolio return minus benchmark return directly", "1.0% because alpha adjusts for the higher systematic risk taken by the fund", "2.8% because alpha must account for both beta and the risk-free rate properly", "0.0% because the excess return is fully explained by the higher beta exposure"], correct: 1, explanation: "Alpha = 15% - [2% + 1.2(12%-2%)] = 15% - 14% = 1%. Fund generated 1% above beta-predicted return." },
+    { category: "Investment Analysis", difficulty: "medium", question: "Difference between fundamental and quantitative analysis?", answers: ["Fundamental focuses on financial statements while quantitative uses statistical models", "Fundamental analysis is more accurate while quantitative analysis is faster to implement", "Fundamental is used for equities while quantitative is used for fixed income only", "Fundamental analyzes historical data while quantitative focuses on forward projections"], correct: 0, explanation: "Fundamental evaluates business and financials. Quantitative uses statistical models and factor exposures systematically." },
+    { category: "Investment Analysis", difficulty: "hard", question: "Company at 15x P/E, industry 18x, growth 12% vs industry 8%. Assessment?", answers: ["Undervalued because the lower multiple is not justified by the higher growth rate", "Fairly valued because the PEG ratios are approximately equal at 1.25 and 2.25", "Overvalued because the growth premium should result in a multiple above 18x", "Cannot determine valuation without additional information about risk profile"], correct: 0, explanation: "PEG company = 1.25, industry = 2.25. Company has lower PEG, suggesting undervaluation for the growth offered." },
+    { category: "Investment Analysis", difficulty: "medium", question: "What factors analyze for a consumer discretionary company?", answers: ["Reserve replacement ratios and production costs and commodity price sensitivity", "Comparable store sales and consumer confidence trends and brand strength metrics", "Net interest margin and loan loss provisions and capital adequacy ratios", "Subscriber growth and average revenue per user and customer acquisition costs"], correct: 2, explanation: "Consumer discretionary: same-store sales, consumer spending trends, brand strength, inventory turnover, discretionary income sensitivity." },
+    { category: "Fund Structure", difficulty: "medium", question: "Difference between open-end and closed-end funds?", answers: ["Open-end funds trade on exchanges while closed-end are sold directly by manager", "Open-end funds issue and redeem shares at NAV while closed-end trade at market prices", "Open-end funds have fixed portfolios while closed-end funds are actively managed", "Open-end funds charge performance fees while closed-end funds charge flat fees"], correct: 1, explanation: "Open-end funds continuously issue/redeem at NAV. Closed-end have fixed shares trading at premiums or discounts to NAV." },
+    { category: "Fund Structure", difficulty: "hard", question: "How do ETF authorized participants maintain price efficiency?", answers: ["By setting the daily NAV based on underlying securities at market close", "By arbitraging differences between ETF market price and underlying NAV via creation and redemption", "By providing continuous bid-ask quotes throughout the trading day on exchanges", "By reporting holdings daily to ensure investor transparency and market confidence"], correct: 1, explanation: "APs arbitrage: if ETF trades above NAV, create shares. If below NAV, redeem shares. This keeps prices aligned." },
+    { category: "Fund Structure", difficulty: "medium", question: "Benefits of securities lending for fund investors?", answers: ["Securities lending allows funds to take leveraged positions to enhance returns", "Lending generates additional income from borrower fees that can offset expenses", "Securities lending provides tax benefits through wash sale loss harvesting", "Lending reduces tracking error by allowing funds to hold fewer securities"], correct: 1, explanation: "Securities lending generates income from fees paid by borrowers, which can offset expenses or enhance returns." },
+    { category: "Markets", difficulty: "medium", question: "How do interest rate changes affect equity valuations?", answers: ["Higher rates reduce present value of future cash flows typically compressing multiples", "Higher rates increase corporate earnings power generally expanding equity valuations", "Interest rate changes only affect financial sector stocks not the broader market", "The relationship between rates and equities is random with no systematic pattern"], correct: 0, explanation: "Higher rates increase discount rates for future cash flows, reducing present values and potentially compressing P/E multiples." },
+    { category: "Markets", difficulty: "hard", question: "What is the equity risk premium and how is it estimated?", answers: ["The additional return bonds provide over money market instruments typically 1 to 2%", "The excess return stocks provide over risk-free rates estimated at 4 to 6% historically", "The premium paid for individual stocks over diversified index fund investments", "The fee charged by asset managers for active equity management services"], correct: 1, explanation: "The equity risk premium is excess return stocks provide over risk-free rates for bearing equity risk, historically 4-6%." },
+    { category: "Markets", difficulty: "medium", question: "What drives correlations to increase during crises?", answers: ["Regulatory requirements force simultaneous selling across all asset classes", "Liquidity constraints and risk-off behavior cause broad-based selling pressure", "Central bank interventions create artificial linkages between different asset classes", "Media coverage causes retail investors to panic across all holdings simultaneously"], correct: 1, explanation: "Correlations spike due to liquidity needs, risk-off sentiment, deleveraging, and contagion. Diversification benefits decline when most needed." },
+    { category: "Products", difficulty: "medium", question: "What is a target-date fund?", answers: ["A fund that aims to achieve a specific return target each calendar year", "A fund that automatically adjusts asset allocation as the target retirement date approaches", "A fund that invests only in bonds maturing around a specified target date", "A fund that times the market to hit specific performance targets quarterly"], correct: 1, explanation: "Target-date funds shift from aggressive to conservative allocations as the target retirement date approaches." },
+    { category: "Products", difficulty: "hard", question: "What is smart beta and how does it differ from traditional indexing?", answers: ["Smart beta uses fundamental analysis to select stocks rather than market cap", "Smart beta weights by factors like value or momentum rather than market capitalization", "Smart beta employs active management within a passive investment framework", "Smart beta uses algorithmic trading to minimize transaction costs versus indexing"], correct: 1, explanation: "Smart beta weights by factors (value, momentum, quality) rather than market cap, aiming to capture factor premiums systematically." },
+    { category: "Behavioral", difficulty: "medium", question: "Why asset management over other finance roles?", answers: ["Asset management provides more predictable hours than investment banking", "Enjoy long-term investing and fundamental research and seeing theses develop over time", "Asset management compensation exceeds other finance areas for similar experience", "The industry has the strongest job security in financial services overall"], correct: 1, explanation: "Emphasize intellectual challenge of investment analysis, long-term orientation, building sector expertise, impact on client outcomes." },
+    { category: "Behavioral", difficulty: "hard", question: "Walk through your investment process for evaluating a stock.", answers: ["Screen for momentum signals then validate with technical analysis then set exit points", "Analyze industry dynamics then evaluate competitive position then model financials then value", "Review analyst consensus then check insider buying then assess short interest levels", "Monitor social sentiment then identify retail trends then anticipate momentum shifts"], correct: 1, explanation: "Structured process: industry analysis, company fundamentals (moat, management, financials), valuation, risk assessment, portfolio fit." },
+    { category: "Behavioral", difficulty: "medium", question: "What stock would you pitch and why?", answers: ["Choose the company with the highest recent returns to demonstrate awareness", "Present a specific thesis with catalysts and valuation support and risk factors", "Recommend a large cap index fund to show understanding of efficient markets", "Select the interviewers firms largest holding to demonstrate company research"], correct: 1, explanation: "Good pitch: clear thesis, specific catalysts, valuation support, awareness of risks, appropriate time horizon. Show structured thinking." },
+    { category: "Behavioral", difficulty: "hard", question: "Construct portfolio for pension fund with long-dated liabilities?", answers: ["Maximize equity allocation to achieve highest returns over the long horizon", "Match liability duration with fixed income while using equities for return enhancement", "Invest entirely in liability-matching bonds to eliminate all funding risk", "Allocate based on mean-variance optimization without considering liability structure"], correct: 1, explanation: "Match liability duration with LDI in fixed income, use growth assets for return enhancement. Balance return needs with stability." },
+    { category: "Markets", difficulty: "hard", question: "How would you position a portfolio ahead of expected Fed rate cuts?", answers: ["Shorten duration and increase cash allocation to protect against rate volatility", "Extend duration to benefit from bond price appreciation as yields decline", "Rotate entirely into value stocks which outperform when rates are falling", "Maintain current positioning since Fed actions are already priced into markets"], correct: 1, explanation: "Rate cuts cause bond prices to rise. Extending duration increases sensitivity to rate changes, benefiting from price appreciation." }
+];
+        let currentQuestionIndex = 0, score = 0, streak = 0, answers = [], startTime, timerInterval, timeRemaining = 14 * 60;
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('timer').style.display = 'none';
+            startTime = Date.now();
+            startTimer(); loadQuestion();
+        }
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+                if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+            }, 1000);
+        }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+            document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('category').textContent = q.category.toUpperCase();
+            document.getElementById('questionText').textContent = q.question;
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            q.answers.forEach((ans, i) => {
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                div.textContent = ans;
+                div.onclick = () => selectAnswer(i);
+                container.appendChild(div);
+            });
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+        function selectAnswer(idx) {
+            const q = quizData[currentQuestionIndex];
+            const opts = document.querySelectorAll('.answer-option');
+            opts.forEach(o => o.onclick = null);
+            const isCorrect = idx === q.correct;
+            opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (!isCorrect) opts[q.correct].classList.add('correct');
+            if (isCorrect) { score += 20; streak++; } else { streak = 0; }
+            document.getElementById('currentScore').textContent = score;
+            const fb = document.getElementById('feedback');
+            fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+            fb.style.display = 'block';
+            answers.push({ isCorrect });
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+        function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            const correct = answers.filter(a => a.isCorrect).length;
+            const pct = Math.round(correct / quizData.length * 100);
+            document.getElementById('finalScore').textContent = pct + '%';
+            document.getElementById('performanceMessage').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Solid foundation.' : 'Keep practicing.';
+        }
+    </script>
+</body>
+</html>

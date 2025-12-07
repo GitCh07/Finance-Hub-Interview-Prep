@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Wealth Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>SOVEREIGN WEALTH QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Sovereign Wealth Interviews</h2>
+            <p>25 questions on Governance, Asset Allocation, Long-Term Investing from ADIA, GIC, Norges Bank.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">12:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/25</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "SWF Fundamentals", question: "What is the primary purpose of a sovereign wealth fund?", answers: ["Maximize short-term profits for immediate government spending and budget needs", "Manage national wealth for long-term objectives including stabilization and savings", "Compete with private hedge funds for the highest risk-adjusted returns", "Fund military operations and defense spending for national security"], correct: 0, explanation: "SWFs serve long-term national objectives: stabilization, intergenerational savings, or development. Horizons span decades." },
+    { category: "SWF Fundamentals", question: "How do stabilization funds differ from savings funds?", answers: ["Stabilization funds invest more aggressively to maximize returns over time", "Stabilization buffers commodity volatility while savings preserve intergenerational wealth", "Savings funds have shorter investment horizons than stabilization funds", "Both fund types have identical investment mandates and time horizons"], correct: 1, explanation: "Stabilization: smooth commodity revenue, shorter horizon, more liquid. Savings: intergenerational wealth, very long horizon." },
+    { category: "SWF Fundamentals", question: "What are the Santiago Principles?", answers: ["Mandatory investment guidelines required by international regulatory bodies", "Voluntary principles promoting transparency and governance for sovereign wealth funds", "Tax optimization framework developed for cross-border investment structures", "Currency hedging rules governing SWF foreign exchange exposure management"], correct: 2, explanation: "Santiago Principles: 24 voluntary principles covering governance, accountability, investment practices. Most major SWFs are signatories." },
+    { category: "Governance", question: "Why is investment governance critical for SWFs?", answers: ["Governance requirements are primarily driven by regulatory compliance needs", "Separates political interference from investment decisions ensuring professional management", "Governance slows decision-making which benefits long-term investment performance", "Governance matters less for government entities than private investment firms"], correct: 1, explanation: "Strong governance separates political from investment decisions, ensures fiduciary duty, provides accountability, builds credibility." },
+    { category: "Governance", question: "SWF board mandates domestic company investments. As CIO, your response?", answers: ["Accept direction without question since board has ultimate authority", "Explain fiduciary concerns and quantify return drag and propose structured approach", "Refuse outright and threaten resignation over mandate conflicts", "Invest everything domestically since boards always know best"], correct: 1, explanation: "Professional response: explain fiduciary duty, quantify opportunity cost, propose structured approach with limits and benchmarking." },
+    { category: "Governance", question: "What role does a reference portfolio play?", answers: ["Marketing material used to communicate strategy to external stakeholders", "Passive benchmark measuring active strategy value-add versus simple alternatives", "Legal requirement mandated by Santiago Principles for all signatory funds", "Target portfolio allocation that must be maintained at all times"], correct: 1, explanation: "Reference portfolio: simple passive portfolio earning risk premia. Active strategies measured against it to justify deviation." },
+    { category: "Asset Allocation", question: "Why can SWFs accept more illiquidity than other investors?", answers: ["SWFs face no liquidity requirements under any market conditions", "Long horizon and no redemption pressure allows harvesting illiquidity premium", "Illiquid assets always outperform liquid alternatives in all markets", "Government backing eliminates all investment risks including illiquidity"], correct: 3, explanation: "SWF advantages: multi-decade horizon, no redemptions, patient capital. Can invest in PE, infrastructure, real estate for premium." },
+    { category: "Asset Allocation", question: "Oil-exporting nation SWF: what asset classes to underweight?", answers: ["Underweight all equities to reduce overall portfolio volatility levels", "Underweight energy sector and commodity-linked assets due to home country correlation", "Overweight oil to maximize exposure to core national competitive advantage", "Asset allocation unrelated to the source of sovereign wealth entirely"], correct: 1, explanation: "Avoid concentrating risks: nation already exposed through revenues and economy. SWF should diversify away from oil." },
+    { category: "Asset Allocation", question: "What is the endowment model?", answers: ["Investment approach applicable only to university endowments not SWFs", "Significant alternatives allocation capturing diversification and illiquidity premium", "100% fixed income approach focused on capital preservation above all", "Model rejected by most SWFs due to complexity and governance challenges"], correct: 0, explanation: "Endowment model: large alternatives allocation (40-60%), accept illiquidity for premium, diversification benefits." },
+    { category: "Asset Allocation", question: "How to think about currency hedging for $500B global equity portfolio?", answers: ["Fully hedge all currency exposure to eliminate foreign exchange volatility", "Consider FX as risk factor and evaluate cost versus benefit and operational complexity", "Never hedge any currency since FX risk always diversifies away long term", "Only hedge emerging market currencies while leaving developed market exposure"], correct: 1, explanation: "Complex decision: Is FX compensated risk? Hedging costs? Natural hedges? Benchmark? Many SWFs partially hedge or treat FX separately." },
+    { category: "Investment Process", question: "What is co-investment and why do SWFs pursue it?", answers: ["Competing with other SWFs for the same investment opportunities globally", "Direct investment alongside GP reducing fees and increasing exposure to opportunities", "Strategy limited to real estate deals due to operational requirements", "Co-investment increases total costs but improves governance oversight"], correct: 1, explanation: "Co-investment: invest directly alongside PE/infrastructure GPs with reduced fees. Builds direct capability over time." },
+    { category: "Investment Process", question: "Attractive infrastructure opportunity but no internal team. Approach?", answers: ["Pass on all direct opportunities until full team is built internally", "Partner with experienced GP and negotiate co-underwriting rights to build capability", "Invest without due diligence since infrastructure is always safe investment", "Only invest through fund structures regardless of opportunity quality"], correct: 1, explanation: "Build capability gradually: partner with established GP, negotiate learning rights, use as training, develop playbook." },
+    { category: "Investment Process", question: "How should SWFs approach ESG integration?", answers: ["ESG is purely marketing exercise with no investment relevance for returns", "Integrate as risk factor aligning with national values and engaging for long-term value", "Only negative screening applies while positive tilts destroy risk-adjusted returns", "Ignore ESG entirely to focus solely on return maximization objectives"], correct: 1, explanation: "SWF ESG: long horizon aligns with sustainability, risk management, reflect national values, active ownership." },
+    { category: "Risk Management", question: "What risks are unique to SWFs?", answers: ["SWFs face identical risks as any other institutional investor globally", "Political risk and reputational risk and home country concentration and currency mismatch", "Only market risk matters since government backing eliminates other risks", "Unique risks cannot be identified or managed systematically by SWFs"], correct: 1, explanation: "Unique SWF risks: political interference, reputational concerns, home country correlation, FX mismatch, geopolitical exposure." },
+    { category: "Risk Management", question: "$200B in liquid assets. Liquidity risk considerations?", answers: ["$200B is always sufficient liquidity under any conceivable scenario", "Stress test for drawdowns and maintain buffer and consider correlation in crisis", "Liquidity managed entirely by government treasury not investment team", "Only consider expected cash flows not stress scenarios for planning"], correct: 1, explanation: "Liquidity risk: stress test scenarios, maintain buffer, model crisis correlations, track unfunded commitments." },
+    { category: "Risk Management", question: "How should factor exposure be managed?", answers: ["Ignore factors since only sector allocation matters for portfolio construction", "Understand and control factor tilts avoiding unintended concentrations", "Maximize all factor exposures simultaneously for highest expected returns", "Factors only apply to equities with no relevance for other asset classes"], correct: 1, explanation: "Factor management: measure exposures, avoid unintended concentration, diversify across factors, deliberate not accidental tilts." },
+    { category: "Long-Term Investing", question: "What is a long-term investor advantage?", answers: ["Long-term investing has no advantages versus short-term trading strategies", "Ability to harvest illiquidity premium and act as liquidity provider in crises", "Long-term just means accepting more risk without any compensating benefits", "Advantages only exist in bull markets when all assets appreciate together"], correct: 2, explanation: "Long-term advantages: illiquidity premium, liquidity provision in crises, patient thesis development, compounding." },
+    { category: "Long-Term Investing", question: "Markets down 30%. Pressure to reduce equity. Response?", answers: ["Immediately reduce allocation to limit further potential losses", "Reference policy portfolio and discuss rebalancing opportunity and maintain discipline", "Double equity allocation since markets always recover quickly", "Wait for full recovery before making any portfolio decisions"], correct: 1, explanation: "Long-term discipline: reference strategic allocation, consider rebalancing opportunity, maintain strategy unless fundamentals changed." },
+    { category: "Long-Term Investing", question: "What is intergenerational equity in SWF context?", answers: ["Hiring practices ensuring diverse workforce across age demographics", "Fair treatment of current versus future generations in managing national wealth", "Investment strategy focused exclusively on education sector opportunities", "Equal annual distributions regardless of fund performance or market conditions"], correct: 1, explanation: "Intergenerational equity: current generation shouldnt deplete resources. Sustainable spending, preserve real value across time." },
+    { category: "Markets", question: "How might SWFs respond to rising interest rates?", answers: ["Interest rates have no impact on SWF portfolio positioning decisions", "Review duration exposure and consider private credit and reassess PE valuations", "Sell all bonds immediately and move entirely to equity allocation", "Rising rates only affect short-term traders not long-term investors"], correct: 1, explanation: "Rate impact: existing bonds decline, new investments at higher yields, private credit opportunities, PE valuations may compress." },
+    { category: "Markets", question: "How should SWF approach China exposure given geopolitics?", answers: ["Completely avoid China to eliminate all geopolitical risk exposure", "Balance return opportunity versus geopolitical risk with diversification and scenario analysis", "Maximize China allocation for highest return potential in emerging markets", "Geopolitics entirely irrelevant to long-term investment decision making"], correct: 1, explanation: "Complex calculus: opportunity set, geopolitical risk, governance concerns, diversification, scenario analysis. No simple answer." },
+    { category: "Behavioral", question: "Why sovereign wealth fund over other investment roles?", answers: ["SWFs offer highest compensation in investment management industry", "Long-term horizon aligns with investment philosophy and meaningful impact on national wealth", "SWFs are easier to join than other institutional investment organizations", "Looking for stepping stone position before moving to hedge funds"], correct: 1, explanation: "Strong answer: long-term orientation, scale enables unique opportunities, meaningful national impact, governance challenges." },
+    { category: "Behavioral", question: "How would you build investment team for new $50B SWF?", answers: ["Hire exclusively from bulge bracket investment banks for immediate credibility", "Balance experienced hires with developing talent building capabilities in phases", "Outsource everything to external managers to avoid building internal team", "Start with trading capabilities since execution is most important function"], correct: 1, explanation: "Team building: core capabilities first, add alternatives as assets grow, mix experience with development, embed long-term culture." },
+    { category: "Behavioral", question: "What current macro theme would affect SWF allocation?", answers: ["Macro themes irrelevant for long-term investors with multi-decade horizons", "Specific view with cross-asset implications and how SWF horizon affects response", "Follow whatever other SWFs are doing without independent analysis", "Only short-term traders should consider macro themes for positioning"], correct: 1, explanation: "Show macro awareness: identify theme, discuss cross-asset implications, note how long horizon affects response." },
+    { category: "Markets", question: "How does SWF size affect investment strategy?", answers: ["Size has no impact on investment approach or opportunity set available", "Large size enables better terms but limits investment universe and creates market impact", "Larger SWFs should only invest in public markets due to liquidity needs", "Small SWFs have advantages in every aspect of investment management"], correct: 1, explanation: "Size tradeoffs: negotiating power and access versus capacity constraints, market impact, limited opportunity set for large positions." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], startTime, timerInterval, timeRemaining = 12 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTime = Date.now(); startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>

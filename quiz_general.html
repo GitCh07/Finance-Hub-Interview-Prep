@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Finance Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .start-screen { text-align: center; padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .quiz-container { display: none; }
+        .results-screen { display: none; text-align: center; padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-bar { width: 100%; height: 8px; background: rgba(212,175,55,0.2); border-radius: 10px; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: var(--gold); border-radius: 10px; transition: width 0.4s; }
+        .score-display { display: flex; justify-content: space-between; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .score-item { padding: 15px 25px; background: rgba(10,61,44,0.4); border: 1px solid var(--gold); border-radius: 4px; }
+        .score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .score-value { font-size: 22px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { display: inline-block; font-size: 11px; padding: 6px 12px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; margin-bottom: 15px; font-weight: 700; text-transform: uppercase; }
+        .question-text { font-size: 18px; line-height: 1.6; margin-bottom: 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 18px 22px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); border-color: var(--gold); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 20px; padding: 18px; border-radius: 6px; display: none; line-height: 1.5; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 80px; color: var(--gold); margin: 25px 0; font-weight: 700; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 400px; margin: 30px auto; }
+        .stat-box { background: rgba(212,175,55,0.1); padding: 20px; border-radius: 4px; border: 1px solid var(--gold); }
+        .stat-number { font-size: 36px; font-weight: 700; color: var(--gold); }
+        .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>GENERAL FINANCE QUIZ</h1>
+        </div>
+        <div class="start-screen" id="startScreen">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">Build Your Finance Foundation</h2>
+            <p style="margin-bottom: 30px;">30 questions covering Valuation, Accounting, Markets, Economics, and Behavioral topics.</p>
+            <button class="btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+        <div class="quiz-container" id="quizContainer">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="score-display">
+                <div class="score-item"><div class="score-label">Question</div><div class="score-value" id="currentQuestion">1/30</div></div>
+                <div class="score-item"><div class="score-label">Score</div><div class="score-value" id="currentScore">0</div></div>
+                <div class="score-item"><div class="score-label">Streak</div><div class="score-value" id="streak">0</div></div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading question...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align: center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question →</button></div>
+        </div>
+        <div class="results-screen" id="resultsScreen">
+            <h2 style="color: var(--gold); margin-bottom: 10px;">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <div id="performanceMessage" style="font-size: 20px; margin-bottom: 20px;"></div>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-number" id="correctAnswers">0</div><div class="stat-label">Correct</div></div>
+                <div class="stat-box"><div class="stat-number" id="accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+            </div>
+            <button class="btn" onclick="location.reload()">Retake Quiz</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Valuation", question: "What is Enterprise Value?", answers: ["Market capitalization of common equity shares outstanding at current prices", "Total value of claims on business including equity and debt less cash", "Book value of total assets minus total liabilities on balance sheet", "Present value of future dividends discounted at cost of equity"], correct: 1, explanation: "EV = Equity Value + Debt + Preferred + Minority Interest - Cash. Represents total acquisition cost." },
+    { category: "Valuation", question: "Company: Market Cap $500M, Debt $200M, Cash $50M, Preferred $20M, Minority $10M. EV?", answers: ["$730M calculated by adding market cap plus debt and minority less cash", "$680M adding all claims on business and subtracting excess cash holdings", "$550M which is market cap plus debt minus cash and preferred", "$770M which is the sum of all components without any subtractions"], correct: 1, explanation: "EV = $500M + $200M + $20M + $10M - $50M = $680M." },
+    { category: "Valuation", question: "Why use EV/EBITDA vs P/E for comparing companies with different leverage?", answers: ["P/E is always preferred because it focuses on returns to equity holders", "EV/EBITDA is capital structure neutral comparing operating value to earnings", "Both ratios provide identical insights for comparing leveraged companies", "P/E adjusts for leverage automatically through interest expense deductions"], correct: 1, explanation: "EV/EBITDA removes capital structure effects. Same operations, different leverage = same EV/EBITDA but different P/E." },
+    { category: "Valuation", question: "In a DCF, what discount rate for unlevered free cash flows?", answers: ["Cost of equity because shareholders bear ultimate investment risk", "WACC because cash flows are available to all capital providers", "Risk-free rate plus company-specific credit spread adjustment", "Prime lending rate as the base cost of corporate financing"], correct: 1, explanation: "Unlevered FCF available to debt + equity, so discount at WACC (blended cost of capital)." },
+    { category: "Valuation", question: "Two identical companies: A has $100M debt, B has zero debt. Same EBITDA. Which has higher equity value?", answers: ["Company A because leverage amplifies returns to equity shareholders", "Company B because debt is a senior claim reducing residual equity value", "Both have equal equity value since operating businesses are identical", "Cannot determine without knowing the interest rates on outstanding debt"], correct: 1, explanation: "Same EV (operations identical). Equity = EV - Debt. B has $100M more equity value." },
+    { category: "Valuation", question: "Terminal value in DCF typically represents what percentage of total value?", answers: ["Less than 25% because near-term cash flows are more reliable projections", "Between 50-80% making terminal value assumptions critically important", "Exactly 50% by definition since it represents half the projection horizon", "Over 95% because discounting makes near-term cash flows nearly worthless"], correct: 1, explanation: "Terminal value often dominates DCF (50-80%+), making growth rate and exit multiple assumptions critical." },
+    { category: "Accounting", question: "Depreciation increases $10, tax rate 40%. Cash flow impact?", answers: ["Cash decreases by $10 because depreciation represents asset consumption", "Cash increases by $4 from the depreciation tax shield benefit", "Cash increases by $6 which is the after-tax depreciation expense", "No cash impact because depreciation is a non-cash accounting entry"], correct: 1, explanation: "Depreciation is non-cash but tax-deductible. $10 less taxable income = $4 less taxes = $4 more cash." },
+    { category: "Accounting", question: "Accounts Receivable increases $20. Operating cash flow impact?", answers: ["No impact because AR is a balance sheet item not cash flow", "Cash flow increases by $20 representing higher revenue recognition", "Cash flow decreases by $20 because revenue earned but not collected", "Cash flow decreases by $12 which is the after-tax receivable increase"], correct: 2, explanation: "Higher AR = revenue recorded but cash not received = use of cash. Subtract from CFO." },
+    { category: "Accounting", question: "Company writes down $50M goodwill. Tax rate 25%. Net income impact?", answers: ["Net income decreases by $50M equal to the full impairment charge", "Net income decreases by $37.5M after the tax benefit from the writedown", "Net income unchanged because goodwill impairment is a non-cash charge", "Net income increases by $12.5M from the tax shield created by impairment"], correct: 1, explanation: "Goodwill impairment is not always tax deductible, but if it is: $50M expense, $12.5M tax benefit, NI down $37.5M." },
+    { category: "Accounting", question: "What is EBITDA and why is it used?", answers: ["Net income plus interest and taxes showing pre-financing profitability", "Operating income before non-cash charges showing cash generation proxy", "Revenue minus cost of goods sold measuring gross profit margin", "Free cash flow before capital expenditures and working capital changes"], correct: 1, explanation: "EBITDA = Earnings Before Interest, Taxes, D&A. Proxy for operating cash flow, removes capital structure and accounting differences." },
+    { category: "Accounting", question: "Revenue $100M, COGS $60M, SG&A $20M, D&A $5M, Interest $3M, Tax 25%. Net Income?", answers: ["$12M calculated as operating income minus interest and adjusted for taxes", "$9M after deducting all expenses and applying the tax rate to pretax income", "$15M which equals operating income before interest expense and taxes", "$6.75M calculated using the effective tax rate on operating income"], correct: 1, explanation: "EBIT = $100M - $60M - $20M - $5M = $15M. Pretax = $15M - $3M = $12M. NI = $12M x 75% = $9M." },
+    { category: "Accounting", question: "Inventory increases by $15M. Impact on cash flow from operations?", answers: ["CFO increases by $15M because inventory is a current asset addition", "CFO decreases by $15M because cash was used to purchase inventory", "CFO unchanged because inventory is offset by accounts payable", "CFO decreases by $10.5M on an after-tax basis using 30% rate"], correct: 1, explanation: "Inventory increase = cash spent on inventory not yet sold = use of cash, reduces CFO." },
+    { category: "Markets", question: "Federal Reserve raises rates. Typical impact on stock valuations?", answers: ["Valuations increase because higher rates signal economic strength", "Valuations decrease because discount rates rise reducing present values", "No impact because stocks and interest rates are fundamentally unrelated", "Valuations increase for growth stocks but decrease for value stocks"], correct: 1, explanation: "Higher rates = higher discount rate in DCF = lower present value of future cash flows." },
+    { category: "Markets", question: "What does an inverted yield curve typically signal?", answers: ["Strong economic growth and rising corporate profit expectations ahead", "Potential recession as short-term rates exceed long-term rates", "Federal Reserve preparing to raise interest rates aggressively soon", "Inflation is expected to accelerate requiring higher long-term yields"], correct: 1, explanation: "Inverted curve (short rates > long rates) historically precedes recessions. Markets expect future rate cuts." },
+    { category: "Markets", question: "10-year Treasury moves from 4% to 5%. Stock with $5 perpetual earnings should fall by?", answers: ["5% equal to the percentage point change in Treasury yields", "10% which is proportional to the relative yield increase", "20% because higher discount rate significantly impacts valuations", "25% proportional to the relative change in interest rates"], correct: 2, explanation: "At 4%: $5/0.04 = $125. At 5%: $5/0.05 = $100. Change = ($100-$125)/$125 = -20%." },
+    { category: "Markets", question: "What is the S&P 500?", answers: ["Index of 500 largest global companies by total revenue generated", "Equal-weighted index of 500 US stocks selected by committee", "Market-cap weighted index of 500 large US companies tracked by S&P", "Index of top 500 performing US stocks ranked by annual returns"], correct: 2, explanation: "S&P 500 is market-cap weighted index of 500 large US companies. Larger companies have more index influence." },
+    { category: "Markets", question: "What is a basis point?", answers: ["One percent or 100 basis points expressed as a decimal", "One tenth of one percent commonly used in equity markets", "One hundredth of one percent used in rates and spreads", "One thousandth of one percent for precise calculations"], correct: 2, explanation: "1 basis point = 0.01%. 100 bps = 1%. Used for precision in rates, spreads, and fees." },
+    { category: "Markets", question: "Company beats earnings but stock drops 5%. Most likely explanation?", answers: ["Markets are irrational and do not properly value the earnings beat", "Forward guidance disappointed despite the strong current quarter results", "Short sellers manipulated the stock price after the announcement", "Earnings quality was poor making the beat unsustainable going forward"], correct: 1, explanation: "Markets are forward-looking. Beat + stock drop usually means guidance disappointed or beat was already priced in." },
+    { category: "Economics", question: "What relationship does the Phillips Curve describe?", answers: ["Direct relationship where inflation and unemployment move together", "Inverse relationship between inflation and unemployment rates", "Relationship between interest rates and economic growth rates", "Connection between money supply growth and nominal GDP growth"], correct: 1, explanation: "Phillips Curve: low unemployment = tight labor = wage pressure = higher inflation. Inverse relationship." },
+    { category: "Economics", question: "GDP growth 3%, inflation 2%, real rate 1%. Equilibrium nominal rate?", answers: ["5% which sums GDP growth and inflation expectations together", "3% which equals real rate plus expected inflation per Fisher equation", "6% which sums all three economic variables for equilibrium", "4% which averages GDP growth and the sum of other rates"], correct: 1, explanation: "Fisher equation: Nominal = Real + Inflation. 1% + 2% = 3% equilibrium nominal rate." },
+    { category: "Economics", question: "Country runs persistent trade deficits. Currency tendency?", answers: ["Currency appreciates because deficits indicate strong import demand", "Currency depreciates because more outflows than inflows pressure exchange rate", "Currency stable because trade deficits are offset by capital flows", "Currency first depreciates then appreciates as adjustments occur"], correct: 1, explanation: "Trade deficit = selling domestic currency to buy imports. Creates downward pressure on currency." },
+    { category: "Economics", question: "What is quantitative easing?", answers: ["Central bank selling securities to reduce money supply and inflation", "Government spending programs to stimulate economic growth directly", "Central bank buying securities to increase money supply and lower long rates", "Banks increasing reserve requirements to strengthen balance sheets"], correct: 2, explanation: "QE = central bank purchases bonds to inject money when rates already near zero. Aims to lower long-term rates." },
+    { category: "Economics", question: "Higher interest rates typically cause what currency effect?", answers: ["Currency depreciation because higher rates slow economic growth", "Currency appreciation because higher yields attract foreign capital", "No currency effect because rates are a domestic policy decision", "Currency volatility increases but no directional bias emerges"], correct: 1, explanation: "Higher rates attract foreign capital seeking better yields = increased demand for currency = appreciation." },
+    { category: "Economics", question: "What is the yield curve?", answers: ["Relationship between bond prices and their coupon rates across maturities", "Graph plotting interest rates across different maturities for similar bonds", "Curve showing the return on stocks versus bonds over time periods", "Relationship between credit spreads and default probabilities"], correct: 1, explanation: "Yield curve plots yields vs maturities (typically Treasuries). Shape signals economic expectations." },
+    { category: "Behavioral", question: "Walk me through your resume. Best approach?", answers: ["Read each bullet point chronologically from education through experience", "Tell a cohesive narrative connecting experiences to this specific role", "Focus only on most recent role since that is most relevant today", "Start with personal background then discuss each job separately"], correct: 1, explanation: "Create a narrative arc: what drove your interest, how experiences connect, why this role is the logical next step." },
+    { category: "Behavioral", question: "Why this industry? Weak answer example?", answers: ["Specific experiences sparked genuine interest in the industry dynamics", "Compensation is attractive and the role has good exit opportunities", "Industry aligns with academic background and demonstrated skill development", "Long-term career goal requires deep expertise in this specific sector"], correct: 1, explanation: "Money and exits are weak answers. Show genuine interest, intellectual curiosity, and relevant experiences." },
+    { category: "Behavioral", question: "Tell me about a time you failed. Best approach?", answers: ["Claim you have never really failed at anything significant", "Share a real failure and what you learned and how you improved", "Describe a team failure where your contribution was not the problem", "Turn a strength into a fake weakness to avoid admitting failure"], correct: 1, explanation: "Show self-awareness and growth mindset. Real failure + genuine learning + subsequent improvement." },
+    { category: "Behavioral", question: "What is the STAR method for behavioral questions?", answers: ["Summary Timeline Achievement Recommendation for structuring answers", "Situation Task Action Result framework for telling structured stories", "Strengths Threats Abilities Resources for self-assessment", "Strategy Tactics Analysis Review for problem-solving answers"], correct: 1, explanation: "STAR: Situation (context), Task (responsibility), Action (what YOU did), Result (outcome + learning)." },
+    { category: "Behavioral", question: "Do you have questions for me? What NOT to ask?", answers: ["Questions about the interviewers career path and experiences at the firm", "Questions easily answered by reviewing the company website and job posting", "Questions about recent deals or transactions the team has worked on", "Questions about team culture and professional development opportunities"], correct: 1, explanation: "Never ask basic research questions. Shows lack of preparation. Ask thoughtful questions showing genuine interest." },
+    { category: "Behavioral", question: "How to discuss a weakness effectively?", answers: ["Say you work too hard or care too much about quality", "Share a real weakness you have actively worked to improve", "Claim you cannot think of any meaningful weaknesses currently", "Describe a technical skill gap that is not relevant to the role"], correct: 1, explanation: "Choose real weakness not critical to role, show active improvement, demonstrate self-awareness and growth." }
+];
+
+let currentQuestionIndex = 0, score = 0, streak = 0, answers = [];
+
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    currentQuestionIndex = 0; score = 0; streak = 0; answers = [];
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('streak').textContent = streak > 0 ? streak + '🔥' : '0';
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) { score += 20; streak++; } else { streak = 0; }
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('streak').textContent = streak > 0 ? streak + '🔥' : '0';
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? '✓ Correct!' : '✗ Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+
+function endQuiz() {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const correct = answers.filter(a => a.isCorrect).length;
+    const pct = Math.round(correct / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+    document.getElementById('correctAnswers').textContent = correct + '/' + quizData.length;
+    document.getElementById('accuracy').textContent = pct + '%';
+    let msg = pct >= 90 ? '🏆 Outstanding! Ready for any finance interview.' : pct >= 80 ? '🎯 Excellent! Strong foundation.' : pct >= 70 ? '💪 Solid performance.' : pct >= 60 ? '📚 Good start. Keep studying.' : '⚠️ Review fundamentals and retake.';
+    document.getElementById('performanceMessage').textContent = msg;
+}
+    </script>
+</body>
+</html>

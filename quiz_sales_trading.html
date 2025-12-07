@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales & Trading Quiz - Finance Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #D4AF37; --dark-green: #0A3D2C; --deep-navy: #0F1419; --cream: #F5F1E8; --blood-red: #8B0000; --emerald: #50C878; }
+        body { font-family: 'Space Mono', monospace; background: linear-gradient(135deg, var(--deep-navy), var(--dark-green)); color: var(--cream); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; }
+        .back-btn { display: inline-block; padding: 12px 30px; border: 2px solid var(--gold); color: var(--gold); text-decoration: none; border-radius: 4px; margin-bottom: 30px; }
+        .screen { padding: 40px; background: rgba(10,61,44,0.4); border: 2px solid var(--gold); border-radius: 8px; }
+        .start-screen { text-align: center; }
+        .quiz-container, .results-screen { display: none; }
+        .btn { font-size: 16px; font-weight: 700; padding: 16px 40px; border: 2px solid var(--gold); background: var(--gold); color: var(--deep-navy); cursor: pointer; border-radius: 4px; margin: 8px; }
+        .btn-secondary { background: transparent; color: var(--gold); }
+        .progress-fill { height: 6px; background: var(--gold); transition: width 0.4s; }
+        .score-value { font-size: 20px; color: var(--gold); font-weight: 700; }
+        .question-card { background: rgba(10,61,44,0.5); border: 2px solid var(--gold); border-radius: 8px; padding: 35px; margin-bottom: 25px; }
+        .question-category { font-size: 10px; padding: 5px 10px; background: var(--gold); color: var(--deep-navy); border-radius: 3px; }
+        .question-text { font-size: 18px; line-height: 1.6; margin: 15px 0 25px; }
+        .answers-container { display: grid; gap: 12px; }
+        .answer-option { padding: 16px 20px; background: rgba(245,241,232,0.05); border: 2px solid rgba(212,175,55,0.3); border-radius: 6px; cursor: pointer; }
+        .answer-option:hover { background: rgba(212,175,55,0.15); }
+        .answer-option.correct { background: rgba(80,200,120,0.2); border-color: var(--emerald); }
+        .answer-option.incorrect { background: rgba(139,0,0,0.2); border-color: var(--blood-red); }
+        .feedback { margin-top: 18px; padding: 18px; border-radius: 6px; display: none; }
+        .feedback.correct { background: rgba(80,200,120,0.2); }
+        .feedback.incorrect { background: rgba(139,0,0,0.2); }
+        .final-score { font-size: 72px; color: var(--gold); margin: 20px 0; }
+        .timer { position: fixed; top: 20px; right: 20px; padding: 12px 20px; background: rgba(10,61,44,0.95); border: 2px solid var(--gold); border-radius: 6px; color: var(--gold); display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn">← Back to Hub</a>
+            <h1>SALES & TRADING QUIZ</h1>
+        </div>
+        <div class="screen start-screen" id="startScreen">
+            <h2 style="color: var(--gold);">Master Sales & Trading Interviews</h2>
+            <p>30 questions on Markets, Products, Risk, Derivatives from Goldman, Morgan Stanley, Citadel.</p>
+            <button class="btn" onclick="startQuiz()" style="margin-top:30px;">Start Quiz</button>
+        </div>
+        <div class="screen quiz-container" id="quizContainer">
+            <div class="timer" id="timer">15:00</div>
+            <div style="height:6px;background:rgba(212,175,55,0.2);margin-bottom:30px;"><div class="progress-fill" id="progressFill"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:25px;">
+                <div class="score-value" id="currentQuestion">1/30</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="question-card">
+                <span class="question-category" id="category">Loading</span>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="answers-container" id="answersContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div style="text-align:center;"><button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next →</button></div>
+        </div>
+        <div class="screen results-screen" id="resultsScreen" style="text-align:center;">
+            <h2 style="color:var(--gold);">Quiz Complete!</h2>
+            <div class="final-score" id="finalScore">0%</div>
+            <button class="btn" onclick="location.reload()">Retake</button>
+            <a href="index.html" class="btn btn-secondary">Back to Hub</a>
+        </div>
+    </div>
+    <script>
+const quizData = [
+    { category: "Market Structure", question: "What is the difference between an exchange and OTC market?", answers: ["Exchanges offer better pricing while OTC markets provide faster execution speed", "Exchanges have centralized order books while OTC trades bilaterally with customized terms", "OTC markets are regulated more heavily than exchanges by securities authorities", "Exchanges only handle equities while OTC handles all other asset classes"], correct: 2, explanation: "Exchanges: centralized matching, standardized contracts. OTC: bilateral negotiation, customizable terms." },
+    { category: "Market Structure", question: "What is a dark pool?", answers: ["Trading venues for small retail orders that need price improvement guarantees", "Private exchanges without pre-trade transparency to reduce market impact for large orders", "Government-regulated pools for trading distressed securities and illiquid assets", "Exchanges that operate after regular market hours for overnight trading needs"], correct: 0, explanation: "Dark pools dont display orders pre-trade, reducing market impact for large institutional orders." },
+    { category: "Market Structure", question: "What does a market maker do?", answers: ["Executes trades on behalf of clients without taking any principal positions", "Provides liquidity by quoting continuous bid and ask prices earning the spread", "Sets official closing prices for securities at the end of each trading day", "Monitors trading activity for regulatory violations and market manipulation"], correct: 1, explanation: "Market makers quote two-sided markets, provide liquidity, earn spread as compensation for risk." },
+    { category: "Market Structure", question: "How does maker-taker fee model work?", answers: ["Makers and takers both pay identical fees to ensure fair market access", "Exchanges rebate liquidity providers while charging liquidity takers for execution", "Takers receive rebates because they provide valuable price discovery information", "Fees are waived entirely for high-volume traders meeting minimum thresholds"], correct: 1, explanation: "Maker-taker: rebates to limit orders adding liquidity, fees to market orders removing liquidity." },
+    { category: "Equities", question: "Stock at $50, client buys 100K shares (10% ADV). Best execution?", answers: ["Submit entire order as market order at open to guarantee complete execution", "Use VWAP or TWAP algorithm to execute gradually minimizing market impact", "Place limit order at $45 and wait for the market to come to the order", "Execute in a single block trade through dark pool for immediate completion"], correct: 1, explanation: "Large orders need algorithmic execution. VWAP trades proportional to volume, minimizing impact." },
+    { category: "Equities", question: "You are short stock and company announces dividend. What happens?", answers: ["Short seller receives the dividend payment just like any other shareholder", "Short seller owes dividend to lender and may face increased buy-in risk", "Dividend has no impact because short position is synthetic ownership only", "Broker automatically closes short position before the ex-dividend date"], correct: 3, explanation: "Short sellers owe dividends to share lenders. Around ex-date: increased buy-in risk." },
+    { category: "Fixed Income", question: "Bond yields rise 50bps. What happens to prices?", answers: ["Prices rise proportionally because higher yields mean higher returns for investors", "Prices fall with magnitude depending on the duration of the bond", "Only coupon payments affected while principal value remains unchanged", "Impact depends entirely on credit quality not interest rate changes"], correct: 0, explanation: "Bond prices move inversely to yields. Duration determines sensitivity to rate changes." },
+    { category: "Fixed Income", question: "What is spread duration vs interest rate duration?", answers: ["Both measure the same sensitivity just using different calculation methods", "IR duration measures Treasury sensitivity while spread duration measures credit spread sensitivity", "Spread duration only applies to government bonds while IR duration is for corporates", "IR duration is always higher than spread duration for any given bond"], correct: 1, explanation: "IR duration: sensitivity to benchmark rates. Spread duration: sensitivity to credit spread changes." },
+    { category: "Fixed Income", question: "What is a repo transaction?", answers: ["Stock repurchase program announced by a public company to return capital", "Sale of securities with agreement to repurchase providing short-term financing", "Regulatory reporting requirement for large fixed income positions", "Type of bond redemption where issuer calls bonds before maturity"], correct: 1, explanation: "Repo: sell securities today, buy back tomorrow at slightly higher price. Short-term secured financing." },
+    { category: "Fixed Income", question: "Yield curve inverts. Trading implications?", answers: ["Inversion is purely technical with no fundamental trading implications", "Consider duration positioning and sector rotation as recession signal historically", "Inverted curve always means bond prices will rise across all maturities", "Only affects 2-year bonds while longer maturities remain unaffected"], correct: 1, explanation: "Inversion historically precedes recessions. Consider extending duration, overweight quality, curve trades." },
+    { category: "Derivatives", question: "What is delta of an option?", answers: ["The total premium paid for the option contract at initiation", "Rate of change of option price relative to underlying price movement", "Time decay of option value as expiration approaches each day", "The difference between strike price and current stock price"], correct: 1, explanation: "Delta: how much option price changes per $1 move in underlying. Also approximates ITM probability." },
+    { category: "Derivatives", question: "How would you hedge a short gamma position?", answers: ["Hold the position unchanged since gamma exposure is not hedgeable", "Delta hedge frequently as underlying moves or buy options to offset", "Only hedge at expiration when gamma risk is lowest for the position", "Sell more options to increase premium income offsetting gamma losses"], correct: 1, explanation: "Short gamma: delta changes against you. Hedge via frequent rebalancing or buying options to offset." },
+    { category: "Derivatives", question: "What is put-call parity?", answers: ["Puts and calls with same strike always have identical prices", "Call minus Put equals Stock minus Present Value of Strike for European options", "Parity only applies to American options with early exercise features", "Relationship between bid and ask prices for options market making"], correct: 1, explanation: "Put-call parity: C - P = S - PV(K). Arbitrage relationship for European options pricing." },
+    { category: "Derivatives", question: "Client wants downside protection but thinks vol is expensive. Solutions?", answers: ["Tell client protection always requires paying full premium with no alternatives", "Collar or put spread or risk reversal structures reduce cost with tradeoffs", "Wait for volatility to drop before implementing any protection strategy", "Buy out-of-the-money calls instead since they are cheaper than puts"], correct: 1, explanation: "Cost reduction: Collar (sell call to fund put), put spread (capped protection), risk reversal." },
+    { category: "FX", question: "EUR/USD at 1.10. What does this mean?", answers: ["One US dollar purchases 1.10 euros in the foreign exchange market", "One euro purchases 1.10 US dollars with euro as base currency", "Exchange rate is 110% of parity between the two currencies", "Both currencies are equal with 0.10 representing transaction costs"], correct: 1, explanation: "EUR/USD = 1.10 means 1 EUR = 1.10 USD. First currency (EUR) is base, second (USD) is quote." },
+    { category: "FX", question: "Company has EUR receivables in 6 months. How to hedge?", answers: ["Buy EUR forward to lock in the exchange rate for future euro purchases", "Sell EUR forward to lock in USD proceeds from future euro receipts", "No hedging needed for receivables since currency risk is on payables only", "Buy EUR calls only since forwards have unlimited downside risk"], correct: 1, explanation: "Receiving EUR, want USD: sell EUR forward. Locks in exchange rate for converting future EUR to USD." },
+    { category: "FX", question: "What is carry trade?", answers: ["Carrying positions overnight to capture daily interest rate accrual", "Borrow low-yield currency and invest in high-yield currency for rate differential", "Trading strategy based on carrying costs of physical commodity delivery", "Central bank intervention to carry exchange rates within target bands"], correct: 1, explanation: "Carry trade: borrow low-rate currency, invest in high-rate currency. Risk: adverse FX moves exceed carry." },
+    { category: "Risk", question: "What is VaR?", answers: ["Value at Risk represents the maximum possible loss under any scenario", "Potential loss at given confidence level over specified time period", "Variance of returns calculated using historical price data", "Variable rate used for pricing floating rate instruments"], correct: 1, explanation: "VaR: loss amount that wont be exceeded X% of time. 95% daily VaR of $1M means 95% of days loss under $1M." },
+    { category: "Risk", question: "Portfolio VaR $5M. Add uncorrelated position with $3M VaR. New portfolio VaR?", answers: ["$8M calculated by adding both VaR amounts directly together", "Approximately $5.8M because diversification benefit reduces combined risk", "$3M because only the new position matters for incremental risk", "Cannot calculate without knowing the correlation coefficient precisely"], correct: 1, explanation: "VaR doesnt add linearly. Combined = sqrt(5^2 + 3^2) = sqrt(34) = $5.83M. Diversification benefit." },
+    { category: "Risk", question: "Delta-hedged option position. What risks remain?", answers: ["No remaining risk since delta hedging eliminates all option exposure", "Gamma and vega and theta exposure remain after delta is hedged", "Only theta remains since gamma and vega are eliminated with delta", "All Greeks eliminated but counterparty credit risk remains"], correct: 1, explanation: "Delta hedging eliminates first-order price risk only. Gamma, vega, theta exposures remain." },
+    { category: "Products", question: "What is a total return swap?", answers: ["Interest rate swap variant where both legs pay floating rates", "One party receives total return of asset while paying financing rate", "Equity swap used only for index exposure not single stocks", "Currency swap combining principal and interest exchanges"], correct: 2, explanation: "TRS: receive total return (price + income) of reference asset, pay financing rate. Synthetic ownership." },
+    { category: "Products", question: "Client wants yield enhancement on stock position. Strategies?", answers: ["Yield enhancement not possible for equity positions only fixed income", "Covered calls or dividend capture or securities lending for additional income", "Convert equity to fixed income to generate yield from coupon payments", "Leverage the position to amplify dividend yield received"], correct: 1, explanation: "Yield enhancement: covered calls (sell upside for premium), securities lending (earn borrow fee)." },
+    { category: "Products", question: "What is a variance swap?", answers: ["Swap exchanging fixed and floating interest rate payments", "Derivative paying difference between realized and implied variance", "Equity swap based on price variance between two correlated stocks", "Currency swap where notional varies based on exchange rate moves"], correct: 1, explanation: "Variance swap: pays realized variance minus strike variance. Trade volatility directly without options." },
+    { category: "Mental Math", question: "Stock moves from $48.50 to $51.25. Percentage change?", answers: ["Approximately 5.0% increase calculated as change over original", "Approximately 5.7% increase which is $2.75 divided by $48.50", "Approximately 2.75% increase equal to the dollar change", "Approximately 6.5% increase rounding to nearest half percent"], correct: 1, explanation: "Change = $2.75. Percentage = $2.75 / $48.50 = 5.67%. Quick approximation: $2.75 is about 5.5% of $50." },
+    { category: "Mental Math", question: "Bond with 7-year duration, yields rise 25bps. Price change?", answers: ["Approximately negative 1.75% using duration times yield change", "Approximately negative 2.5% accounting for convexity adjustment", "Approximately negative 0.25% since yield change is small", "Approximately negative 7% equal to the duration"], correct: 0, explanation: "Price change = -Duration x Yield change = -7 x 0.25% = -1.75%. Negative because inverse relationship." },
+    { category: "Markets", question: "Fed announces surprise 50bp rate cut. Market reaction?", answers: ["Stocks fall on concern about economic weakness prompting the cut", "Stocks rally and yields fall and dollar weakens on easing policy", "Only bonds affected since equities dont respond to rate changes", "Markets unchanged since Fed actions are always fully anticipated"], correct: 1, explanation: "Surprise cut: equities rally (stimulus), yields fall (follow Fed), USD weakens (rate differential narrows)." },
+    { category: "Markets", question: "Oil spikes 20% overnight. Cross-asset implications?", answers: ["Only energy stocks affected with no broader market implications", "Inflation expectations rise and energy outperforms and airlines suffer", "All sectors benefit from higher economic activity indicated by oil", "Oil moves have no cross-asset impact in modern diversified portfolios"], correct: 1, explanation: "Oil spike: inflation concerns, energy outperforms, transport/airlines suffer, EM exporters benefit." },
+    { category: "Behavioral", question: "Why sales and trading?", answers: ["Sales and trading offers the best work-life balance in finance", "Fast-paced markets and real-time decisions and direct client interaction appeal to me", "S&T compensation exceeds all other finance roles at every level", "Looking for stepping stone before moving to buy-side roles"], correct: 1, explanation: "Strong answer: thrive in fast-paced environment, enjoy real-time decisions, value client relationships." },
+    { category: "Behavioral", question: "Whats your market view right now?", answers: ["I dont follow markets closely enough to have an informed view", "Specific view with supporting rationale and key risks and trade expression", "Markets are efficient so having views is pointless for trading", "Just bullish or bearish without any supporting reasoning"], correct: 1, explanation: "Strong answer: specific view, supporting rationale, acknowledge risks, trade expression. Shows you think like a trader." },
+    { category: "Behavioral", question: "Walk me through a trade idea.", answers: ["Describe a trade without any rationale or risk management framework", "Present thesis with entry and exit and position size and risk management", "Recommend buying an index fund since individual trades are too risky", "Mention several ideas briefly without going deep on any single trade"], correct: 1, explanation: "Good trade idea: clear thesis, defined entry/exit, position sizing rationale, risk management plan." }
+];
+let currentQuestionIndex = 0, score = 0, answers = [], startTime, timerInterval, timeRemaining = 15 * 60;
+function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('timer').style.display = 'none';
+    startTime = Date.now(); startTimer(); loadQuestion();
+}
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        document.getElementById('timer').textContent = Math.floor(timeRemaining/60) + ':' + (timeRemaining%60<10?'0':'') + timeRemaining%60;
+        if (timeRemaining <= 0) { clearInterval(timerInterval); endQuiz(); }
+    }, 1000);
+}
+function loadQuestion() {
+    if (currentQuestionIndex >= quizData.length) { endQuiz(); return; }
+    const q = quizData[currentQuestionIndex];
+    document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / quizData.length * 100) + '%';
+    document.getElementById('currentQuestion').textContent = (currentQuestionIndex + 1) + '/' + quizData.length;
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('category').textContent = q.category.toUpperCase();
+    document.getElementById('questionText').textContent = q.question;
+    const container = document.getElementById('answersContainer');
+    container.innerHTML = '';
+    q.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'answer-option';
+        div.textContent = ans;
+        div.onclick = () => selectAnswer(i);
+        container.appendChild(div);
+    });
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+function selectAnswer(idx) {
+    const q = quizData[currentQuestionIndex];
+    const opts = document.querySelectorAll('.answer-option');
+    opts.forEach(o => o.onclick = null);
+    const isCorrect = idx === q.correct;
+    opts[idx].classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect) opts[q.correct].classList.add('correct');
+    if (isCorrect) score += 20;
+    document.getElementById('currentScore').textContent = score;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><br>' + q.explanation;
+    fb.style.display = 'block';
+    answers.push({ isCorrect });
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+function nextQuestion() { currentQuestionIndex++; loadQuestion(); }
+function endQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultsScreen').style.display = 'block';
+    const pct = Math.round(answers.filter(a => a.isCorrect).length / quizData.length * 100);
+    document.getElementById('finalScore').textContent = pct + '%';
+}
+    </script>
+</body>
+</html>
